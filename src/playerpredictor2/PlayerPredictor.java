@@ -1,4 +1,5 @@
 package playerpredictor2;
+import java.util.stream.Stream;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -60,7 +61,7 @@ public final class PlayerPredictor {
 
     static final class Score {
         int count, hits;
-        long last;
+        long last, born;
         double weight, positive, elapsed, error, baseline;
         float[] hazard; // per interval: [0,n) weights, [n,2n) positives; null in older saves
         /** Laplace estimate, or 1 - product(1 - interval probability) once intervals have been scored. */
@@ -283,6 +284,7 @@ public final class PlayerPredictor {
                     fresh.track(new Trial(key, score.probability(), .5, outcome, numeric(key, score, .5)));
                 }
             }
+            int[] probationTrials = {0};
             for (var entry : scores.entrySet()) {
                 Key key = entry.getKey();
                 if (key.seconds != seconds || key.outcome.startsWith("@") || !matching.containsAll(key.conditions)) continue;
@@ -307,7 +309,8 @@ public final class PlayerPredictor {
                         }
                     }
                 }
-                if (fresh != null && (fresh.trials.size() < 512 || score.count >= 3)) {
+                if (fresh != null && (fresh.trials.size() < 512 || score.count >= 3
+                        || PROBATION > 0 && onProbation(key, score) && probationTrials[0]++ < PROBATION_TRIALS)) {
                     double baseline = simpler(key);
                     fresh.track(new Trial(key, score.probability(), baseline, key.outcome, numeric(key, score, baseline)));
                 }
@@ -433,7 +436,7 @@ public final class PlayerPredictor {
     private Score seed(Key key) {
         return scores.computeIfAbsent(key, unused -> {
             Score score = new Score();
-            score.last = step;
+            score.last = score.born = step;
             return score;
         });
     }
@@ -548,6 +551,23 @@ public final class PlayerPredictor {
         if (scores.size() > 8192) prune();
     }
 
+    /** Share of each horizon's budget kept for rules that have not yet had a fair trial. Without it a full table
+     *  evicts every new rule before its first trial, so the learner freezes after about two minutes of play.
+     *  PP2_PROBATION=0 restores the old behaviour for comparison. */
+    static final double PROBATION = Double.parseDouble(System.getenv().getOrDefault("PP2_PROBATION", ".3"));
+    private static final int PROBATION_TRIALS = 256;
+
+    private static boolean onProbation(Key key, Score score) { return score.count < 8 + 6 * key.conditions.size(); }
+
+    /** Evicted first: rules losing to their parent, then untested rules newest first (they will be rediscovered
+     *  if the pattern holds), then tested rules by weight. Older candidates keep their slot until judged. */
+    private Comparator<Map.Entry<Key,Score>> probationOrder() {
+        return Comparator.comparingInt((Map.Entry<Key,Score> e) -> {
+                Score s = e.getValue();
+                return s.count >= 4 && s.error >= s.baseline ? 0 : s.count == 0 ? 1 : 2; })
+            .thenComparingDouble(e -> e.getValue().count == 0 ? -e.getValue().born : e.getValue().weight);
+    }
+
     /** Evict down to 7168. Each horizon gets an equal share, and unconditional priors go last. */
     private void prune() {
         boolean fair = boosts.contains("pruning");
@@ -557,8 +577,14 @@ public final class PlayerPredictor {
         int budget = (7168 - scores.size() + groups.values().stream().mapToInt(List::size).sum()) / Math.max(1, groups.size());
         Comparator<Map.Entry<Key,Score>> order = Comparator.comparing(e -> fair && e.getKey().conditions.isEmpty());
         var worst = order.thenComparingDouble(e -> e.getValue().weight * Math.pow(.999, step - e.getValue().last));
-        groups.values().stream().flatMap(g -> g.stream().sorted(worst).limit(Math.max(0, g.size() - budget)))
-            .map(Map.Entry::getKey).toList().forEach(scores::remove);
+        groups.values().stream().flatMap(g -> {
+            if (PROBATION <= 0) return g.stream().sorted(worst).limit(Math.max(0, g.size() - budget));
+            var young = g.stream().filter(e -> onProbation(e.getKey(), e.getValue())).sorted(probationOrder()).toList();
+            var settled = g.stream().filter(e -> !onProbation(e.getKey(), e.getValue())).sorted(worst).toList();
+            int keepYoung = Math.min(young.size(), (int) (budget * PROBATION)), keepSettled = Math.max(0, budget - keepYoung);
+            return Stream.concat(young.stream().limit(young.size() - keepYoung),
+                settled.stream().limit(Math.max(0, settled.size() - keepSettled)));
+        }).map(Map.Entry::getKey).toList().forEach(scores::remove);
     }
 
     private void discover(Window window, String label) {
