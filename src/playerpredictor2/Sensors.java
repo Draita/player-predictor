@@ -3,7 +3,7 @@ package playerpredictor2;
 import java.util.List;
 import java.util.Map;
 
-/** The original observation contract, independent of Minecraft classes. */
+/** The original observation contract, independent of any game engine. */
 public final class Sensors {
     private Sensors() {}
     public record Snapshot(long tick, int x, int y, int z, Map<String,String> facts,

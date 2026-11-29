@@ -106,7 +106,7 @@ public final class PlayerPredictor2 {
         }
     }
 
-    /** One instance per player and dimension. World queries must only expose observed terrain. */
+    /** One instance per player and map. World queries must only expose observed terrain. */
     public View observe(Snapshot current, FloodSpace.World world, int blockBudget) {
         var here = FloodSpace.Vec.cell(current.x(), current.y(), current.z());
         trail.add(here);

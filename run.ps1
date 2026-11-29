@@ -3,7 +3,7 @@ param([string[]] $Recordings, [ValidateSet('development','holdout')] [string] $M
       [ValidateSet('dense','sparse')] [string] $Observations = 'dense', [switch] $Smoke,
       [string] $RecordingDir = $env:PP2_RECORDINGS,
       [string] $Label,  # output folder name under build/, defaults to the mode
-      [switch] $Continuous,  # experiment: keep one predictor across dimension changes
+      [switch] $Continuous,  # experiment: keep one predictor across map changes
       [string] $Pretrain)    # experiment: train on this recording first (unscored); implies -Continuous
 $ErrorActionPreference = 'Stop'
 if (!$RecordingDir) { $RecordingDir = Join-Path $PSScriptRoot 'data/recordings' }

@@ -14,7 +14,7 @@ public final class Benchmark2 {
     private static final int[] MINUTES = {1, 5, 10, 20, 40};
     /** Per-forecast trace of matured 1 s and 30 s trials, written to timeline.json for the paper figures. */
     private static List<Map<String, Object>> timeline = new ArrayList<>();
-    /** Experiment switches: -Dpp2.continuous=true keeps one predictor across segment gaps (e.g. portal trips);
+    /** Experiment switches: -Dpp2.continuous=true keeps one predictor across segment gaps (e.g. map changes);
      *  -Dpp2.pretrain=<recording> first trains that predictor on another recording, unscored. CPU totals are
      *  not meaningful in these modes because the predictor's counters accumulate across replays. */
     private static PlayerPredictor2 shared;

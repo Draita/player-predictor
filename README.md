@@ -1,9 +1,9 @@
-# Minecraft Player Predictor
+# Player Predictor
 
-A small online-learning model that watches one Minecraft player and guesses what they will do next: their
-next action one second ahead, and roughly where they will be over the next few minutes. It was built for a mob
-in a Minecraft mod that should anticipate the player instead of only reacting. The current version is
-called PP2 (Player Predictor 2).
+A small online-learning model that watches one player in a 3D game world and guesses what they will do next:
+their next action one second ahead, and roughly where they will be over the next few minutes. It is meant for
+game characters that should anticipate the player instead of only reacting. The current version is called PP2
+(Player Predictor 2).
 
 <p align="center">
   <img src="docs/replay.gif" width="860" alt="Replay of a recorded session: player path with the 30-second visit forecast on the left, next-second action probabilities against real actions on the right">
@@ -16,7 +16,7 @@ called PP2 (Player Predictor 2).
 
 - It starts with no knowledge of the player and learns from them once per second while they play. There is
   no training phase.
-- It only uses things a mob could plausibly notice: position, where the player looks, how they move and what
+- It only uses things a character in the world could plausibly notice: position, where the player looks, how they move and what
   they just did.
 - **Next action** (nothing, attack, break, place, use): a 5-tree
   [Adaptive Random Forest](https://moa.cms.waikato.ac.nz/) reads 11 simple signals (speed, vertical movement,
@@ -29,7 +29,7 @@ called PP2 (Player Predictor 2).
 
 ```mermaid
 flowchart LR
-    S[What the mob sees<br/>position · gaze · movement<br/>recent actions] --> F[11 simple signals]
+    S[What it observes<br/>position · gaze · movement<br/>recent actions] --> F[11 simple signals]
     S --> O[Spatial techniques<br/>+ learned rules]
     W[(Terrain it has seen)] --> FS[Flood-fill memory<br/>rooms · caves · exits]
     FS --> O
@@ -70,8 +70,8 @@ future information leaks in.
 | Observed every second | 12 997 (≈ 3.6 h of play) | 2 207 (≈ 37 min) |
 | Sparse (3 snapshots per 15 s) | 2 607 | 444 |
 
-The sparse setting also hides the inventory and held item, which is closer to what a mob would actually
-notice. PP2 runs alongside 19 other setups (the older version, a single decision tree, a hidden Markov model,
+The sparse setting also hides the inventory and held item, which is closer to what a character in the world
+would actually notice. PP2 runs alongside 19 other setups (the older version, a single decision tree, a hidden Markov model,
 Bayesian counts, other forest settings) on the same data in the same pass.
 
 **About the numbers.** In 70 to 87 % of seconds the player does nothing, so always guessing "nothing"
@@ -108,7 +108,7 @@ perfect).
 ### Compared with "repeat the last second"
 
 The obvious baseline is to assume the player keeps doing whatever they did in the last second. Actions come
-in bursts (mining a vein, placing a wall), so this is hard to beat. It only works when every second is
+in bursts (digging a tunnel, building a wall), so this is hard to beat. It only works when every second is
 observed, so this comparison uses that data and the four core actions.
 
 | Every second observed | Precision: PP2 vs repeat | Recall | F1 |
@@ -133,7 +133,7 @@ difference comes from:
   second can never predict that.
 - It also calls bursts over too early sometimes: 33 % of continuing seconds on development data and 8 % on
   holdout.
-- Neither approach predicts when a burst starts yet, which is the most useful thing a mob could know.
+- Neither approach predicts when a burst starts yet, which is the most useful thing a game character could know.
 - Position forecasts aren't compared with "stays in the same spot", because the two answer different
   questions.
 
@@ -153,7 +153,7 @@ guess came after 16 seconds, and it reached F1 ≈ 0.7 within 10 minutes. After 
 ![Update time and cost per model](docs/cost.png)
 
 PP2 adds 0.1–0.3 ms per update on one CPU core, on top of the shared spatial part, which is under 1 % of a
-50 ms server tick. The other forest settings cost more on three of the four datasets and scored lower on all
+50 ms game tick (20 updates per second). The other forest settings cost more on three of the four datasets and scored lower on all
 four. The left chart is the benchmark running all 20 setups at once (4–7 ms per observation). Timings vary
 between runs on the same machine, so read them as rough numbers.
 
@@ -185,9 +185,9 @@ ones.
 - PP2 itself barely changed: the rules only make up 20 % of its blend, and the forest never had the problem.
 - The comparison models are fair now. Earlier versions of this README showed them never predicting anything,
   and blamed a dip in the learning curve on the player changing behaviour. Both were this bug.
-- On a third player's session with several trips through portals, keeping one predictor across dimensions
+- On a third player's session with several jumps between separate maps, keeping one predictor across maps
   used to leave the rules at F1 0.00. Now they reach 0.40, slightly better than starting fresh after every
-  portal (0.38).
+  map change (0.38).
 - It didn't make the benchmark measurably slower.
 - Place forecasts changed in both directions: 5-minute precision on development data went from 39 % to 46 %,
   and 30-second precision on holdout went from 29 % to 18 %.
@@ -212,7 +212,7 @@ ones.
 - [ ] Unit tests for the flood-fill memory, rule learning and the replay scorer.
 - [ ] Record more players.
 - [ ] Check how well the probabilities are calibrated.
-- [ ] Wire it into the Fabric mod and measure latency in game.
+- [ ] Run it inside a live game and measure latency.
 - [ ] Package it as a Gradle/Maven library.
 
 ## Running it
@@ -232,12 +232,12 @@ Recorder `.jsonl` files go in `data/recordings/` (gitignored), or point `-Record
 somewhere else. If script execution is blocked, prefix each call with
 `powershell -ExecutionPolicy Bypass -File`. Each run writes
 `build/<mode>/<observations>/{benchmark.json, timeline.json, dashboard.html}`; the dashboard is an
-interactive report per setup. `-Continuous` keeps one predictor across dimension changes, and
+interactive report per setup. `-Continuous` keeps one predictor across map changes, and
 `-Pretrain <recording>` trains on another recording first.
 
 ## Using it in code
 
-Create one `playerpredictor2.PlayerPredictor2` per player and dimension, and feed it `Sensors.Snapshot`
+Create one `playerpredictor2.PlayerPredictor2` per player and map, and feed it `Sensors.Snapshot`
 observations in order.
 
 ```java
@@ -248,7 +248,7 @@ var soon = predictor.predict(view, 60);   // likely area in 60 s, sequence, acti
 ```
 
 `observe(snapshot, world, blockBudget)` turns on room, cave and exit detection. The caller supplies a
-`FloodSpace.World` backed only by terrain the mob could see. `SpaceSmoke` checks that a cave opening found by
+`FloodSpace.World` backed only by terrain the character could see. `SpaceSmoke` checks that a cave opening found by
 the flood fill shows up in the 60-second forecast.
 
 <details>
