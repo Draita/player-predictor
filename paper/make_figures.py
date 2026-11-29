@@ -123,22 +123,38 @@ def fig_f1(summary):
     save(fig, "fig1_action_f1.png")
 
 
-OFFSETS = {"FAST": (6, 6), "WIDE": (-8, 8), "RARE": (6, -12), "PROTECTED": (-40, 10)}
-OFFSETS["WIDE"] = (-100, 6)
+OFFSETS = {"FAST": (8, 4), "WIDE": (-100, 4), "RARE": (8, -12), "PROTECTED": (-40, 10), "JAHMM": (-9, -8),
+           "ORIGINAL": (9, -30)}
+
+
+def groups(points, eps=.004):
+    """Merge arms that land on the same spot so their labels do not print over each other."""
+    out = []
+    for arm, xy in points.items():
+        for g in out:
+            if all(abs(a - b) <= eps for a, b in zip(points[g[0]], xy)):
+                g.append(arm); break
+        else:
+            out.append([arm])
+    return out
 
 
 def fig_pr(summary):
     s = summary.get("holdout/dense") or next(iter(summary.values()))
     fig, ax = plt.subplots(figsize=(6.4, 4.6))
-    for arm, name in ARMS.items():
+    for arm in ARMS:
         a = s["arms"][arm]
         hero = arm == "PROTECTED"
         ax.scatter(a["recall"], a["precision"], s=110 if hero else 60, color=BLUE if hero else BASE,
                    edgecolor=SURFACE, linewidth=2, zorder=3)
-        if a["eventsIssued"]:
-            off = OFFSETS.get(arm, (7, 4))
-            ax.annotate(name, (a["recall"], a["precision"]), xytext=off, textcoords="offset points",
-                        fontsize=9, color=INK if hero else INK2, fontweight="bold" if hero else None)
+    issued = {k: (s["arms"][k]["recall"], s["arms"][k]["precision"]) for k in ARMS if s["arms"][k]["eventsIssued"]}
+    for g in groups(issued, eps=.012):
+        hero = g[0] == "PROTECTED"
+        off = OFFSETS.get(g[0], (7, 4))
+        ax.annotate("\n".join(ARMS[k] for k in g), issued[g[0]], xytext=off,
+                    ha="right" if len(g) > 1 and off[0] < 0 else "left",
+                    textcoords="offset points", fontsize=9, color=INK if hero else INK2,
+                    fontweight="bold" if hero else None)
     silent = [ARMS[k] for k, a in s["arms"].items() if not a["eventsIssued"]]
     if silent:
         ax.text(.01, .02, "Never predicted an action:\n" + ", ".join(silent), transform=ax.transAxes,
@@ -149,7 +165,8 @@ def fig_pr(summary):
     save(fig, "fig2_precision_recall.png")
 
 
-COST_OFF = {"RARE": (6, -12), "WIDE": (-100, -14), "PROTECTED": (8, 2)}
+COST_OFF = {"RARE": (6, -12), "WIDE": (-100, -14), "PROTECTED": (8, 2), "BAYES": (4, -13), "MOA": (6, -13),
+            "FULL": (6, -13), "ORIGINAL": (4, 7), "JAHMM": (4, 7), "FAST": (6, 5)}
 
 
 def fig_cost(summary):
@@ -162,6 +179,7 @@ def fig_cost(summary):
         ax.text(i, summary[d]["observeMeanMs"] + .6, f"{summary[d]['observeMeanMs']:.1f} ms", ha="center",
                 fontsize=9, color=INK2)
     ax.set_xticks(range(len(names)), [LABEL[d] for d in names], fontsize=9)
+    ax.set_ylim(0, max(summary[d]["observeMeanMs"] for d in names) * 1.2)
     ax.set_ylabel("ms per observation"); ax.grid(axis="x", visible=False)
     ax.set_title("Mean update time (benchmark build, all 20 arms)")
     ax = axes[1]
@@ -178,6 +196,7 @@ def fig_cost(summary):
     if zero:
         ax.annotate("F1 = 0: " + ", ".join(zero), (0, 0), xytext=(4, 12), textcoords="offset points",
                     fontsize=8, color=INK2)
+    ax.margins(x=.12, y=.15)
     ax.set_xlabel("Extra CPU over baseline (ms per observation)"); ax.set_ylabel("Next-second F1")
     ax.set_title("Holdout · dense: what each learner costs")
     fig.tight_layout()

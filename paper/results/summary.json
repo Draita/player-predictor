@@ -6,293 +6,293 @@
     ],
     "observations": 12997,
     "secondsOfPlay": 12997,
-    "observeMeanMs": 19.851413095329693,
+    "observeMeanMs": 4.296289005155035,
     "majorityAccuracy": 0.706489107843892,
     "arms": {
       "ORIGINAL": {
         "forecasts": 12991,
-        "accuracy": 0.7142637210376415,
-        "eventsIssued": 688,
+        "accuracy": 0.7366638441998307,
+        "eventsIssued": 2379,
         "eventsActual": 3813,
-        "truePositives": 372,
-        "precision": 0.5406976744186046,
-        "recall": 0.0975609756097561,
-        "f1": 0.16529660075538768,
-        "cpuMs": 142218.75,
-        "cpuMsPerObservation": 10.942429022082019,
+        "truePositives": 1292,
+        "precision": 0.5430853299705759,
+        "recall": 0.33884080776291636,
+        "f1": 0.417312661498708,
+        "cpuMs": 49953.125,
+        "cpuMsPerObservation": 3.843435023466954,
         "horizons": {
           "5": {
-            "visitIssued": 2236,
-            "visitHits": 293,
-            "visitCeiling": 394,
-            "sequenceIssued": 12,
-            "sequenceHits": 4
+            "visitIssued": 1791,
+            "visitHits": 268,
+            "visitCeiling": 339,
+            "sequenceIssued": 82,
+            "sequenceHits": 12
           },
           "15": {
-            "visitIssued": 786,
-            "visitHits": 172,
-            "visitCeiling": 258,
-            "sequenceIssued": 6,
-            "sequenceHits": 2
+            "visitIssued": 670,
+            "visitHits": 152,
+            "visitCeiling": 236,
+            "sequenceIssued": 79,
+            "sequenceHits": 17
           },
           "30": {
-            "visitIssued": 397,
-            "visitHits": 93,
-            "visitCeiling": 142,
-            "sequenceIssued": 19,
-            "sequenceHits": 7
+            "visitIssued": 402,
+            "visitHits": 95,
+            "visitCeiling": 169,
+            "sequenceIssued": 95,
+            "sequenceHits": 25
           },
           "60": {
-            "visitIssued": 195,
-            "visitHits": 61,
-            "visitCeiling": 88,
-            "sequenceIssued": 23,
-            "sequenceHits": 11
+            "visitIssued": 202,
+            "visitHits": 63,
+            "visitCeiling": 128,
+            "sequenceIssued": 2,
+            "sequenceHits": 2
           },
           "120": {
-            "visitIssued": 89,
-            "visitHits": 30,
-            "visitCeiling": 44,
-            "sequenceIssued": 30,
-            "sequenceHits": 24
+            "visitIssued": 94,
+            "visitHits": 32,
+            "visitCeiling": 66,
+            "sequenceIssued": 1,
+            "sequenceHits": 0
           },
           "300": {
-            "visitIssued": 23,
-            "visitHits": 9,
-            "visitCeiling": 13,
-            "sequenceIssued": 19,
-            "sequenceHits": 18
+            "visitIssued": 28,
+            "visitHits": 13,
+            "visitCeiling": 21,
+            "sequenceIssued": 1,
+            "sequenceHits": 1
           }
         },
         "extraMsPerObservation": 0.0
       },
       "BAYES": {
         "forecasts": 12991,
-        "accuracy": 0.7142637210376415,
-        "eventsIssued": 688,
+        "accuracy": 0.7368177969363405,
+        "eventsIssued": 2377,
         "eventsActual": 3813,
-        "truePositives": 372,
-        "precision": 0.5406976744186046,
-        "recall": 0.0975609756097561,
-        "f1": 0.16529660075538768,
-        "cpuMs": 142171.875,
-        "cpuMsPerObservation": 10.93882242055859,
+        "truePositives": 1292,
+        "precision": 0.5435422801851073,
+        "recall": 0.33884080776291636,
+        "f1": 0.4174474959612278,
+        "cpuMs": 49937.5,
+        "cpuMsPerObservation": 3.8422328229591445,
         "horizons": {
           "5": {
-            "visitIssued": 2236,
-            "visitHits": 293,
-            "visitCeiling": 394,
-            "sequenceIssued": 12,
-            "sequenceHits": 4
+            "visitIssued": 1791,
+            "visitHits": 268,
+            "visitCeiling": 339,
+            "sequenceIssued": 82,
+            "sequenceHits": 12
           },
           "15": {
-            "visitIssued": 786,
-            "visitHits": 172,
-            "visitCeiling": 258,
-            "sequenceIssued": 6,
-            "sequenceHits": 2
+            "visitIssued": 670,
+            "visitHits": 152,
+            "visitCeiling": 236,
+            "sequenceIssued": 79,
+            "sequenceHits": 17
           },
           "30": {
-            "visitIssued": 397,
-            "visitHits": 93,
-            "visitCeiling": 142,
-            "sequenceIssued": 19,
-            "sequenceHits": 7
+            "visitIssued": 402,
+            "visitHits": 95,
+            "visitCeiling": 169,
+            "sequenceIssued": 95,
+            "sequenceHits": 25
           },
           "60": {
-            "visitIssued": 195,
-            "visitHits": 61,
-            "visitCeiling": 88,
-            "sequenceIssued": 23,
-            "sequenceHits": 11
+            "visitIssued": 202,
+            "visitHits": 63,
+            "visitCeiling": 128,
+            "sequenceIssued": 2,
+            "sequenceHits": 2
           },
           "120": {
-            "visitIssued": 89,
-            "visitHits": 30,
-            "visitCeiling": 44,
-            "sequenceIssued": 30,
-            "sequenceHits": 24
+            "visitIssued": 94,
+            "visitHits": 32,
+            "visitCeiling": 66,
+            "sequenceIssued": 1,
+            "sequenceHits": 0
           },
           "300": {
-            "visitIssued": 23,
-            "visitHits": 9,
-            "visitCeiling": 13,
-            "sequenceIssued": 19,
-            "sequenceHits": 18
+            "visitIssued": 28,
+            "visitHits": 13,
+            "visitCeiling": 21,
+            "sequenceIssued": 1,
+            "sequenceHits": 1
           }
         },
-        "extraMsPerObservation": -0.0036066015234279547
+        "extraMsPerObservation": -0.0012022005078096143
       },
       "JAHMM": {
         "forecasts": 12991,
-        "accuracy": 0.7340466476791625,
-        "eventsIssued": 935,
+        "accuracy": 0.7571395581556463,
+        "eventsIssued": 2044,
         "eventsActual": 3813,
-        "truePositives": 623,
-        "precision": 0.6663101604278074,
-        "recall": 0.16338840807762917,
-        "f1": 0.26242628475147434,
-        "cpuMs": 142671.875,
-        "cpuMsPerObservation": 10.977292836808495,
+        "truePositives": 1269,
+        "precision": 0.6208414872798435,
+        "recall": 0.33280881195908735,
+        "f1": 0.4333276421376131,
+        "cpuMs": 50140.625,
+        "cpuMsPerObservation": 3.8578614295606677,
         "horizons": {
           "5": {
-            "visitIssued": 2236,
-            "visitHits": 293,
-            "visitCeiling": 394,
-            "sequenceIssued": 12,
-            "sequenceHits": 4
+            "visitIssued": 1791,
+            "visitHits": 268,
+            "visitCeiling": 339,
+            "sequenceIssued": 82,
+            "sequenceHits": 12
           },
           "15": {
-            "visitIssued": 786,
-            "visitHits": 172,
-            "visitCeiling": 258,
-            "sequenceIssued": 6,
-            "sequenceHits": 2
+            "visitIssued": 670,
+            "visitHits": 153,
+            "visitCeiling": 236,
+            "sequenceIssued": 79,
+            "sequenceHits": 17
           },
           "30": {
-            "visitIssued": 397,
-            "visitHits": 93,
-            "visitCeiling": 142,
-            "sequenceIssued": 19,
-            "sequenceHits": 7
+            "visitIssued": 402,
+            "visitHits": 96,
+            "visitCeiling": 169,
+            "sequenceIssued": 95,
+            "sequenceHits": 25
           },
           "60": {
-            "visitIssued": 195,
-            "visitHits": 61,
-            "visitCeiling": 88,
-            "sequenceIssued": 23,
-            "sequenceHits": 11
+            "visitIssued": 202,
+            "visitHits": 63,
+            "visitCeiling": 128,
+            "sequenceIssued": 2,
+            "sequenceHits": 2
           },
           "120": {
-            "visitIssued": 89,
-            "visitHits": 30,
-            "visitCeiling": 44,
-            "sequenceIssued": 30,
-            "sequenceHits": 24
+            "visitIssued": 94,
+            "visitHits": 32,
+            "visitCeiling": 66,
+            "sequenceIssued": 1,
+            "sequenceHits": 0
           },
           "300": {
-            "visitIssued": 23,
-            "visitHits": 9,
-            "visitCeiling": 13,
-            "sequenceIssued": 19,
-            "sequenceHits": 18
+            "visitIssued": 28,
+            "visitHits": 13,
+            "visitCeiling": 21,
+            "sequenceIssued": 1,
+            "sequenceHits": 1
           }
         },
-        "extraMsPerObservation": 0.03486381472647615
+        "extraMsPerObservation": 0.014426406093713595
       },
       "MOA": {
         "forecasts": 12991,
-        "accuracy": 0.7346624586252021,
-        "eventsIssued": 1051,
+        "accuracy": 0.740512662612578,
+        "eventsIssued": 1743,
         "eventsActual": 3813,
-        "truePositives": 684,
-        "precision": 0.6508087535680305,
-        "recall": 0.17938630999213218,
-        "f1": 0.28125,
-        "cpuMs": 142968.75,
-        "cpuMsPerObservation": 11.000134646456875,
+        "truePositives": 1033,
+        "precision": 0.5926563396442914,
+        "recall": 0.2709152897980593,
+        "f1": 0.3718502519798416,
+        "cpuMs": 50250.0,
+        "cpuMsPerObservation": 3.866276833115334,
         "horizons": {
           "5": {
-            "visitIssued": 2236,
-            "visitHits": 290,
-            "visitCeiling": 394,
-            "sequenceIssued": 12,
-            "sequenceHits": 4
+            "visitIssued": 1791,
+            "visitHits": 267,
+            "visitCeiling": 339,
+            "sequenceIssued": 82,
+            "sequenceHits": 10
           },
           "15": {
-            "visitIssued": 786,
-            "visitHits": 176,
-            "visitCeiling": 258,
-            "sequenceIssued": 6,
-            "sequenceHits": 2
+            "visitIssued": 670,
+            "visitHits": 154,
+            "visitCeiling": 236,
+            "sequenceIssued": 79,
+            "sequenceHits": 16
           },
           "30": {
-            "visitIssued": 397,
-            "visitHits": 93,
-            "visitCeiling": 142,
-            "sequenceIssued": 19,
-            "sequenceHits": 7
-          },
-          "60": {
-            "visitIssued": 195,
-            "visitHits": 60,
-            "visitCeiling": 88,
-            "sequenceIssued": 23,
-            "sequenceHits": 11
-          },
-          "120": {
-            "visitIssued": 89,
-            "visitHits": 29,
-            "visitCeiling": 44,
-            "sequenceIssued": 30,
+            "visitIssued": 402,
+            "visitHits": 92,
+            "visitCeiling": 169,
+            "sequenceIssued": 95,
             "sequenceHits": 24
           },
+          "60": {
+            "visitIssued": 202,
+            "visitHits": 60,
+            "visitCeiling": 128,
+            "sequenceIssued": 2,
+            "sequenceHits": 2
+          },
+          "120": {
+            "visitIssued": 94,
+            "visitHits": 33,
+            "visitCeiling": 66,
+            "sequenceIssued": 1,
+            "sequenceHits": 0
+          },
           "300": {
-            "visitIssued": 23,
-            "visitHits": 9,
-            "visitCeiling": 13,
-            "sequenceIssued": 19,
-            "sequenceHits": 17
+            "visitIssued": 28,
+            "visitHits": 14,
+            "visitCeiling": 21,
+            "sequenceIssued": 1,
+            "sequenceHits": 1
           }
         },
-        "extraMsPerObservation": 0.05770562437485616
+        "extraMsPerObservation": 0.022841809648380007
       },
       "FULL": {
         "forecasts": 12991,
-        "accuracy": 0.7462858902316989,
-        "eventsIssued": 1362,
+        "accuracy": 0.7527519051651143,
+        "eventsIssued": 1630,
         "eventsActual": 3813,
-        "truePositives": 893,
-        "precision": 0.6556534508076358,
-        "recall": 0.23419879360083923,
-        "f1": 0.3451207729468599,
-        "cpuMs": 143031.25,
-        "cpuMsPerObservation": 11.004943448488113,
+        "truePositives": 1055,
+        "precision": 0.647239263803681,
+        "recall": 0.27668502491476527,
+        "f1": 0.3876538673525629,
+        "cpuMs": 50234.375,
+        "cpuMsPerObservation": 3.865074632607525,
         "horizons": {
           "5": {
-            "visitIssued": 2236,
-            "visitHits": 291,
-            "visitCeiling": 394,
-            "sequenceIssued": 12,
-            "sequenceHits": 4
+            "visitIssued": 1791,
+            "visitHits": 267,
+            "visitCeiling": 339,
+            "sequenceIssued": 82,
+            "sequenceHits": 10
           },
           "15": {
-            "visitIssued": 786,
-            "visitHits": 178,
-            "visitCeiling": 258,
-            "sequenceIssued": 6,
-            "sequenceHits": 2
+            "visitIssued": 670,
+            "visitHits": 156,
+            "visitCeiling": 236,
+            "sequenceIssued": 79,
+            "sequenceHits": 16
           },
           "30": {
-            "visitIssued": 397,
-            "visitHits": 93,
-            "visitCeiling": 142,
-            "sequenceIssued": 19,
-            "sequenceHits": 7
-          },
-          "60": {
-            "visitIssued": 195,
-            "visitHits": 59,
-            "visitCeiling": 88,
-            "sequenceIssued": 23,
-            "sequenceHits": 11
-          },
-          "120": {
-            "visitIssued": 89,
-            "visitHits": 29,
-            "visitCeiling": 44,
-            "sequenceIssued": 30,
+            "visitIssued": 402,
+            "visitHits": 96,
+            "visitCeiling": 169,
+            "sequenceIssued": 95,
             "sequenceHits": 24
           },
+          "60": {
+            "visitIssued": 202,
+            "visitHits": 61,
+            "visitCeiling": 128,
+            "sequenceIssued": 2,
+            "sequenceHits": 2
+          },
+          "120": {
+            "visitIssued": 94,
+            "visitHits": 33,
+            "visitCeiling": 66,
+            "sequenceIssued": 1,
+            "sequenceHits": 0
+          },
           "300": {
-            "visitIssued": 23,
-            "visitHits": 10,
-            "visitCeiling": 13,
-            "sequenceIssued": 19,
-            "sequenceHits": 17
+            "visitIssued": 28,
+            "visitHits": 15,
+            "visitCeiling": 21,
+            "sequenceIssued": 1,
+            "sequenceHits": 1
           }
         },
-        "extraMsPerObservation": 0.06251442640609461
+        "extraMsPerObservation": 0.021639609140570837
       },
       "WIDE": {
         "forecasts": 12991,
@@ -303,53 +303,53 @@
         "precision": 0.6738270209157716,
         "recall": 0.3126147390506163,
         "f1": 0.42708706556789683,
-        "cpuMs": 147234.375,
-        "cpuMsPerObservation": 11.328335385088867,
+        "cpuMs": 51562.5,
+        "cpuMsPerObservation": 3.967261675771332,
         "horizons": {
           "5": {
-            "visitIssued": 2236,
-            "visitHits": 293,
-            "visitCeiling": 394,
-            "sequenceIssued": 12,
-            "sequenceHits": 4
+            "visitIssued": 1791,
+            "visitHits": 268,
+            "visitCeiling": 339,
+            "sequenceIssued": 82,
+            "sequenceHits": 12
           },
           "15": {
-            "visitIssued": 786,
-            "visitHits": 172,
-            "visitCeiling": 258,
-            "sequenceIssued": 6,
-            "sequenceHits": 2
+            "visitIssued": 670,
+            "visitHits": 152,
+            "visitCeiling": 236,
+            "sequenceIssued": 79,
+            "sequenceHits": 17
           },
           "30": {
-            "visitIssued": 397,
-            "visitHits": 93,
-            "visitCeiling": 142,
-            "sequenceIssued": 19,
-            "sequenceHits": 7
+            "visitIssued": 402,
+            "visitHits": 95,
+            "visitCeiling": 169,
+            "sequenceIssued": 95,
+            "sequenceHits": 25
           },
           "60": {
-            "visitIssued": 195,
-            "visitHits": 61,
-            "visitCeiling": 88,
-            "sequenceIssued": 23,
-            "sequenceHits": 11
+            "visitIssued": 202,
+            "visitHits": 63,
+            "visitCeiling": 128,
+            "sequenceIssued": 2,
+            "sequenceHits": 2
           },
           "120": {
-            "visitIssued": 89,
-            "visitHits": 30,
-            "visitCeiling": 44,
-            "sequenceIssued": 30,
-            "sequenceHits": 24
+            "visitIssued": 94,
+            "visitHits": 32,
+            "visitCeiling": 66,
+            "sequenceIssued": 1,
+            "sequenceHits": 0
           },
           "300": {
-            "visitIssued": 23,
-            "visitHits": 9,
-            "visitCeiling": 13,
-            "sequenceIssued": 19,
-            "sequenceHits": 18
+            "visitIssued": 28,
+            "visitHits": 13,
+            "visitCeiling": 21,
+            "sequenceIssued": 1,
+            "sequenceHits": 1
           }
         },
-        "extraMsPerObservation": 0.385906363006848
+        "extraMsPerObservation": 0.12382665230437784
       },
       "RARE": {
         "forecasts": 12991,
@@ -360,53 +360,53 @@
         "precision": 0.6620320855614973,
         "recall": 0.32467873065827435,
         "f1": 0.4356853774414922,
-        "cpuMs": 146812.5,
-        "cpuMsPerObservation": 11.29587597137801,
+        "cpuMs": 51656.25,
+        "cpuMsPerObservation": 3.9744748788181887,
         "horizons": {
           "5": {
-            "visitIssued": 2236,
-            "visitHits": 293,
-            "visitCeiling": 394,
-            "sequenceIssued": 12,
-            "sequenceHits": 4
+            "visitIssued": 1791,
+            "visitHits": 268,
+            "visitCeiling": 339,
+            "sequenceIssued": 82,
+            "sequenceHits": 12
           },
           "15": {
-            "visitIssued": 786,
-            "visitHits": 172,
-            "visitCeiling": 258,
-            "sequenceIssued": 6,
-            "sequenceHits": 2
+            "visitIssued": 670,
+            "visitHits": 152,
+            "visitCeiling": 236,
+            "sequenceIssued": 79,
+            "sequenceHits": 17
           },
           "30": {
-            "visitIssued": 397,
-            "visitHits": 93,
-            "visitCeiling": 142,
-            "sequenceIssued": 19,
-            "sequenceHits": 7
+            "visitIssued": 402,
+            "visitHits": 95,
+            "visitCeiling": 169,
+            "sequenceIssued": 95,
+            "sequenceHits": 25
           },
           "60": {
-            "visitIssued": 195,
-            "visitHits": 61,
-            "visitCeiling": 88,
-            "sequenceIssued": 23,
-            "sequenceHits": 11
+            "visitIssued": 202,
+            "visitHits": 63,
+            "visitCeiling": 128,
+            "sequenceIssued": 2,
+            "sequenceHits": 2
           },
           "120": {
-            "visitIssued": 89,
-            "visitHits": 30,
-            "visitCeiling": 44,
-            "sequenceIssued": 30,
-            "sequenceHits": 24
+            "visitIssued": 94,
+            "visitHits": 32,
+            "visitCeiling": 66,
+            "sequenceIssued": 1,
+            "sequenceHits": 0
           },
           "300": {
-            "visitIssued": 23,
-            "visitHits": 9,
-            "visitCeiling": 13,
-            "sequenceIssued": 19,
-            "sequenceHits": 18
+            "visitIssued": 28,
+            "visitHits": 13,
+            "visitCeiling": 21,
+            "sequenceIssued": 1,
+            "sequenceHits": 1
           }
         },
-        "extraMsPerObservation": 0.3534469492959911
+        "extraMsPerObservation": 0.13103985535123464
       },
       "FAST": {
         "forecasts": 12991,
@@ -417,110 +417,110 @@
         "precision": 0.655534941249227,
         "recall": 0.2779963283503803,
         "f1": 0.3904235727440148,
-        "cpuMs": 146578.125,
-        "cpuMsPerObservation": 11.277842963760868,
+        "cpuMs": 51734.375,
+        "cpuMsPerObservation": 3.9804858813572364,
         "horizons": {
           "5": {
-            "visitIssued": 2236,
-            "visitHits": 293,
-            "visitCeiling": 394,
-            "sequenceIssued": 12,
-            "sequenceHits": 4
+            "visitIssued": 1791,
+            "visitHits": 268,
+            "visitCeiling": 339,
+            "sequenceIssued": 82,
+            "sequenceHits": 12
           },
           "15": {
-            "visitIssued": 786,
-            "visitHits": 172,
-            "visitCeiling": 258,
-            "sequenceIssued": 6,
-            "sequenceHits": 2
+            "visitIssued": 670,
+            "visitHits": 152,
+            "visitCeiling": 236,
+            "sequenceIssued": 79,
+            "sequenceHits": 17
           },
           "30": {
-            "visitIssued": 397,
-            "visitHits": 93,
-            "visitCeiling": 142,
-            "sequenceIssued": 19,
-            "sequenceHits": 7
+            "visitIssued": 402,
+            "visitHits": 95,
+            "visitCeiling": 169,
+            "sequenceIssued": 95,
+            "sequenceHits": 25
           },
           "60": {
-            "visitIssued": 195,
-            "visitHits": 61,
-            "visitCeiling": 88,
-            "sequenceIssued": 23,
-            "sequenceHits": 11
+            "visitIssued": 202,
+            "visitHits": 63,
+            "visitCeiling": 128,
+            "sequenceIssued": 2,
+            "sequenceHits": 2
           },
           "120": {
-            "visitIssued": 89,
-            "visitHits": 30,
-            "visitCeiling": 44,
-            "sequenceIssued": 30,
-            "sequenceHits": 24
+            "visitIssued": 94,
+            "visitHits": 32,
+            "visitCeiling": 66,
+            "sequenceIssued": 1,
+            "sequenceHits": 0
           },
           "300": {
-            "visitIssued": 23,
-            "visitHits": 9,
-            "visitCeiling": 13,
-            "sequenceIssued": 19,
-            "sequenceHits": 18
+            "visitIssued": 28,
+            "visitHits": 13,
+            "visitCeiling": 21,
+            "sequenceIssued": 1,
+            "sequenceHits": 1
           }
         },
-        "extraMsPerObservation": 0.3354139416788495
+        "extraMsPerObservation": 0.13705085789028226
       },
       "PROTECTED": {
         "forecasts": 12991,
-        "accuracy": 0.7679932260795935,
-        "eventsIssued": 1646,
+        "accuracy": 0.7733045954891848,
+        "eventsIssued": 1799,
         "eventsActual": 3813,
-        "truePositives": 1183,
-        "precision": 0.7187120291616039,
-        "recall": 0.3102543928665093,
-        "f1": 0.43341271295108996,
-        "cpuMs": 144906.25,
-        "cpuMsPerObservation": 11.149207509425253,
+        "truePositives": 1289,
+        "precision": 0.7165091717620901,
+        "recall": 0.33805402570154736,
+        "f1": 0.4593727726300784,
+        "cpuMs": 51250.0,
+        "cpuMsPerObservation": 3.943217665615142,
         "horizons": {
           "5": {
-            "visitIssued": 2236,
-            "visitHits": 293,
-            "visitCeiling": 394,
-            "sequenceIssued": 12,
-            "sequenceHits": 4
+            "visitIssued": 1791,
+            "visitHits": 268,
+            "visitCeiling": 339,
+            "sequenceIssued": 82,
+            "sequenceHits": 12
           },
           "15": {
-            "visitIssued": 786,
-            "visitHits": 172,
-            "visitCeiling": 258,
-            "sequenceIssued": 6,
-            "sequenceHits": 2
+            "visitIssued": 670,
+            "visitHits": 152,
+            "visitCeiling": 236,
+            "sequenceIssued": 79,
+            "sequenceHits": 17
           },
           "30": {
-            "visitIssued": 397,
-            "visitHits": 93,
-            "visitCeiling": 142,
-            "sequenceIssued": 19,
-            "sequenceHits": 7
+            "visitIssued": 402,
+            "visitHits": 95,
+            "visitCeiling": 169,
+            "sequenceIssued": 95,
+            "sequenceHits": 25
           },
           "60": {
-            "visitIssued": 195,
-            "visitHits": 61,
-            "visitCeiling": 88,
-            "sequenceIssued": 23,
-            "sequenceHits": 11
+            "visitIssued": 202,
+            "visitHits": 63,
+            "visitCeiling": 128,
+            "sequenceIssued": 2,
+            "sequenceHits": 2
           },
           "120": {
-            "visitIssued": 89,
-            "visitHits": 30,
-            "visitCeiling": 44,
-            "sequenceIssued": 30,
-            "sequenceHits": 24
+            "visitIssued": 94,
+            "visitHits": 32,
+            "visitCeiling": 66,
+            "sequenceIssued": 1,
+            "sequenceHits": 0
           },
           "300": {
-            "visitIssued": 23,
-            "visitHits": 9,
-            "visitCeiling": 13,
-            "sequenceIssued": 19,
-            "sequenceHits": 18
+            "visitIssued": 28,
+            "visitHits": 13,
+            "visitCeiling": 21,
+            "sequenceIssued": 1,
+            "sequenceHits": 1
           }
         },
-        "extraMsPerObservation": 0.20677848734323412
+        "extraMsPerObservation": 0.09978264214818777
       }
     },
     "persistence": {
@@ -531,50 +531,50 @@
           "f1": 0.557877077931981
         },
         "PROTECTED": {
-          "precision": 0.718882817243473,
-          "recall": 0.36108569685879843,
-          "f1": 0.48071457572066584
+          "precision": 0.717065036131184,
+          "recall": 0.3934126258005489,
+          "f1": 0.5080740448995668
         },
         "MOA": {
-          "precision": 0.6505223171889839,
-          "recall": 0.20890515401036902,
-          "f1": 0.31625115420129274
+          "precision": 0.5924441900400687,
+          "recall": 0.31564501372369624,
+          "f1": 0.411858336649423
         },
         "JAHMM": {
-          "precision": 0.6663101604278074,
-          "recall": 0.18999695028972247,
-          "f1": 0.2956810631229235
+          "precision": 0.6212121212121212,
+          "recall": 0.38761817627325407,
+          "f1": 0.47737089201877936
         },
         "ORIGINAL": {
-          "precision": 0.5421511627906976,
-          "recall": 0.11375419335163159,
-          "f1": 0.18805142425006302
+          "precision": 0.5439260193358554,
+          "recall": 0.3946325099115584,
+          "f1": 0.4574054436196536
         }
       },
       "bursts": {
         "continues": {
           "seconds": 1829,
-          "PROTECTED": 0.6298523783488245,
+          "PROTECTED": 0.6714051394204483,
           "PERSIST": 1.0
         },
         "ends": {
           "seconds": 1319,
-          "PROTECTED": 0.7058377558756633,
+          "PROTECTED": 0.686125852918878,
           "PERSIST": 0.0
         },
         "starts": {
           "seconds": 1320,
-          "PROTECTED": 0.024242424242424242,
+          "PROTECTED": 0.04242424242424243,
           "PERSIST": 0.0
         },
         "switches": {
           "seconds": 130,
-          "PROTECTED": 0.0,
+          "PROTECTED": 0.046153846153846156,
           "PERSIST": 0.0
         },
         "idle": {
           "seconds": 8387,
-          "PROTECTED": 0.9967807320853702,
+          "PROTECTED": 0.9951114820555622,
           "PERSIST": 1.0
         }
       }
@@ -587,293 +587,293 @@
     ],
     "observations": 2607,
     "secondsOfPlay": 13035,
-    "observeMeanMs": 22.974517453011124,
+    "observeMeanMs": 6.430662025316456,
     "majorityAccuracy": 0.7027234369006521,
     "arms": {
       "ORIGINAL": {
         "forecasts": 2607,
-        "accuracy": 0.7080935941695435,
-        "eventsIssued": 34,
+        "accuracy": 0.7149980820866897,
+        "eventsIssued": 70,
         "eventsActual": 775,
-        "truePositives": 21,
-        "precision": 0.6176470588235294,
-        "recall": 0.027096774193548386,
-        "f1": 0.05191594561186649,
-        "cpuMs": 33609.375,
-        "cpuMsPerObservation": 12.891973532796317,
+        "truePositives": 48,
+        "precision": 0.6857142857142857,
+        "recall": 0.06193548387096774,
+        "f1": 0.11360946745562131,
+        "cpuMs": 14140.625,
+        "cpuMsPerObservation": 5.42409858074415,
         "horizons": {
           "5": {
-            "visitIssued": 819,
-            "visitHits": 111,
-            "visitCeiling": 176,
-            "sequenceIssued": 0,
-            "sequenceHits": 0
-          },
-          "15": {
-            "visitIssued": 795,
-            "visitHits": 149,
-            "visitCeiling": 269,
-            "sequenceIssued": 0,
-            "sequenceHits": 0
-          },
-          "30": {
-            "visitIssued": 295,
-            "visitHits": 61,
-            "visitCeiling": 114,
+            "visitIssued": 702,
+            "visitHits": 100,
+            "visitCeiling": 147,
             "sequenceIssued": 5,
             "sequenceHits": 1
           },
+          "15": {
+            "visitIssued": 687,
+            "visitHits": 136,
+            "visitCeiling": 237,
+            "sequenceIssued": 2,
+            "sequenceHits": 0
+          },
+          "30": {
+            "visitIssued": 266,
+            "visitHits": 61,
+            "visitCeiling": 105,
+            "sequenceIssued": 46,
+            "sequenceHits": 14
+          },
           "60": {
-            "visitIssued": 193,
-            "visitHits": 47,
-            "visitCeiling": 103,
-            "sequenceIssued": 15,
-            "sequenceHits": 5
+            "visitIssued": 177,
+            "visitHits": 45,
+            "visitCeiling": 89,
+            "sequenceIssued": 82,
+            "sequenceHits": 41
           },
           "120": {
-            "visitIssued": 94,
-            "visitHits": 34,
-            "visitCeiling": 61,
-            "sequenceIssued": 21,
-            "sequenceHits": 15
+            "visitIssued": 93,
+            "visitHits": 33,
+            "visitCeiling": 60,
+            "sequenceIssued": 64,
+            "sequenceHits": 39
           },
           "300": {
             "visitIssued": 28,
             "visitHits": 12,
             "visitCeiling": 23,
-            "sequenceIssued": 25,
-            "sequenceHits": 23
+            "sequenceIssued": 14,
+            "sequenceHits": 14
           }
         },
         "extraMsPerObservation": 0.0
       },
       "BAYES": {
         "forecasts": 2607,
-        "accuracy": 0.7080935941695435,
-        "eventsIssued": 34,
+        "accuracy": 0.7149980820866897,
+        "eventsIssued": 70,
         "eventsActual": 775,
-        "truePositives": 21,
-        "precision": 0.6176470588235294,
-        "recall": 0.027096774193548386,
-        "f1": 0.05191594561186649,
-        "cpuMs": 33671.875,
-        "cpuMsPerObservation": 12.915947449175297,
+        "truePositives": 48,
+        "precision": 0.6857142857142857,
+        "recall": 0.06193548387096774,
+        "f1": 0.11360946745562131,
+        "cpuMs": 14109.375,
+        "cpuMsPerObservation": 5.412111622554661,
         "horizons": {
           "5": {
-            "visitIssued": 819,
-            "visitHits": 111,
-            "visitCeiling": 176,
-            "sequenceIssued": 0,
-            "sequenceHits": 0
-          },
-          "15": {
-            "visitIssued": 795,
-            "visitHits": 149,
-            "visitCeiling": 269,
-            "sequenceIssued": 0,
-            "sequenceHits": 0
-          },
-          "30": {
-            "visitIssued": 295,
-            "visitHits": 61,
-            "visitCeiling": 114,
+            "visitIssued": 702,
+            "visitHits": 100,
+            "visitCeiling": 147,
             "sequenceIssued": 5,
             "sequenceHits": 1
           },
+          "15": {
+            "visitIssued": 687,
+            "visitHits": 136,
+            "visitCeiling": 237,
+            "sequenceIssued": 2,
+            "sequenceHits": 0
+          },
+          "30": {
+            "visitIssued": 266,
+            "visitHits": 61,
+            "visitCeiling": 105,
+            "sequenceIssued": 46,
+            "sequenceHits": 14
+          },
           "60": {
-            "visitIssued": 193,
-            "visitHits": 47,
-            "visitCeiling": 103,
-            "sequenceIssued": 15,
-            "sequenceHits": 5
+            "visitIssued": 177,
+            "visitHits": 45,
+            "visitCeiling": 89,
+            "sequenceIssued": 82,
+            "sequenceHits": 41
           },
           "120": {
-            "visitIssued": 94,
-            "visitHits": 34,
-            "visitCeiling": 61,
-            "sequenceIssued": 21,
-            "sequenceHits": 15
+            "visitIssued": 93,
+            "visitHits": 33,
+            "visitCeiling": 60,
+            "sequenceIssued": 64,
+            "sequenceHits": 39
           },
           "300": {
             "visitIssued": 28,
             "visitHits": 12,
             "visitCeiling": 23,
-            "sequenceIssued": 25,
-            "sequenceHits": 23
+            "sequenceIssued": 14,
+            "sequenceHits": 14
           }
         },
-        "extraMsPerObservation": 0.02397391637897961
+        "extraMsPerObservation": -0.011986958189489805
       },
       "JAHMM": {
         "forecasts": 2607,
-        "accuracy": 0.7130801687763713,
-        "eventsIssued": 48,
+        "accuracy": 0.7188339087073264,
+        "eventsIssued": 65,
         "eventsActual": 775,
-        "truePositives": 37,
-        "precision": 0.7708333333333334,
-        "recall": 0.04774193548387097,
-        "f1": 0.08991494532199272,
-        "cpuMs": 33750.0,
-        "cpuMsPerObservation": 12.945914844649021,
+        "truePositives": 53,
+        "precision": 0.8153846153846154,
+        "recall": 0.06838709677419355,
+        "f1": 0.1261904761904762,
+        "cpuMs": 14156.25,
+        "cpuMsPerObservation": 5.430092059838895,
         "horizons": {
           "5": {
-            "visitIssued": 819,
-            "visitHits": 111,
-            "visitCeiling": 176,
-            "sequenceIssued": 0,
-            "sequenceHits": 0
-          },
-          "15": {
-            "visitIssued": 795,
-            "visitHits": 149,
-            "visitCeiling": 269,
-            "sequenceIssued": 0,
-            "sequenceHits": 0
-          },
-          "30": {
-            "visitIssued": 295,
-            "visitHits": 61,
-            "visitCeiling": 114,
+            "visitIssued": 702,
+            "visitHits": 100,
+            "visitCeiling": 147,
             "sequenceIssued": 5,
             "sequenceHits": 1
           },
+          "15": {
+            "visitIssued": 687,
+            "visitHits": 137,
+            "visitCeiling": 237,
+            "sequenceIssued": 2,
+            "sequenceHits": 0
+          },
+          "30": {
+            "visitIssued": 266,
+            "visitHits": 61,
+            "visitCeiling": 105,
+            "sequenceIssued": 46,
+            "sequenceHits": 14
+          },
           "60": {
-            "visitIssued": 193,
-            "visitHits": 47,
-            "visitCeiling": 103,
-            "sequenceIssued": 15,
-            "sequenceHits": 5
+            "visitIssued": 177,
+            "visitHits": 45,
+            "visitCeiling": 89,
+            "sequenceIssued": 82,
+            "sequenceHits": 41
           },
           "120": {
-            "visitIssued": 94,
-            "visitHits": 34,
-            "visitCeiling": 61,
-            "sequenceIssued": 21,
-            "sequenceHits": 15
+            "visitIssued": 93,
+            "visitHits": 33,
+            "visitCeiling": 60,
+            "sequenceIssued": 64,
+            "sequenceHits": 39
           },
           "300": {
             "visitIssued": 28,
             "visitHits": 12,
             "visitCeiling": 23,
-            "sequenceIssued": 25,
-            "sequenceHits": 23
+            "sequenceIssued": 14,
+            "sequenceHits": 14
           }
         },
-        "extraMsPerObservation": 0.05394131185270368
+        "extraMsPerObservation": 0.005993479094744458
       },
       "MOA": {
         "forecasts": 2607,
-        "accuracy": 0.7084771768316072,
-        "eventsIssued": 33,
+        "accuracy": 0.7153816647487533,
+        "eventsIssued": 67,
         "eventsActual": 775,
-        "truePositives": 21,
-        "precision": 0.6363636363636364,
-        "recall": 0.027096774193548386,
-        "f1": 0.05198019801980198,
-        "cpuMs": 33953.125,
-        "cpuMsPerObservation": 13.023830072880706,
+        "truePositives": 47,
+        "precision": 0.7014925373134329,
+        "recall": 0.06064516129032258,
+        "f1": 0.11163895486935867,
+        "cpuMs": 14343.75,
+        "cpuMsPerObservation": 5.502013808975835,
         "horizons": {
           "5": {
-            "visitIssued": 819,
-            "visitHits": 111,
-            "visitCeiling": 176,
-            "sequenceIssued": 0,
-            "sequenceHits": 0
-          },
-          "15": {
-            "visitIssued": 795,
-            "visitHits": 154,
-            "visitCeiling": 269,
-            "sequenceIssued": 0,
-            "sequenceHits": 0
-          },
-          "30": {
-            "visitIssued": 295,
-            "visitHits": 60,
-            "visitCeiling": 114,
+            "visitIssued": 702,
+            "visitHits": 100,
+            "visitCeiling": 147,
             "sequenceIssued": 5,
             "sequenceHits": 1
           },
+          "15": {
+            "visitIssued": 687,
+            "visitHits": 135,
+            "visitCeiling": 237,
+            "sequenceIssued": 2,
+            "sequenceHits": 0
+          },
+          "30": {
+            "visitIssued": 266,
+            "visitHits": 58,
+            "visitCeiling": 105,
+            "sequenceIssued": 46,
+            "sequenceHits": 15
+          },
           "60": {
-            "visitIssued": 193,
-            "visitHits": 47,
-            "visitCeiling": 103,
-            "sequenceIssued": 15,
-            "sequenceHits": 5
+            "visitIssued": 177,
+            "visitHits": 43,
+            "visitCeiling": 89,
+            "sequenceIssued": 82,
+            "sequenceHits": 44
           },
           "120": {
-            "visitIssued": 94,
-            "visitHits": 33,
-            "visitCeiling": 61,
-            "sequenceIssued": 21,
-            "sequenceHits": 17
+            "visitIssued": 93,
+            "visitHits": 34,
+            "visitCeiling": 60,
+            "sequenceIssued": 64,
+            "sequenceHits": 38
           },
           "300": {
             "visitIssued": 28,
-            "visitHits": 11,
+            "visitHits": 13,
             "visitCeiling": 23,
-            "sequenceIssued": 25,
-            "sequenceHits": 22
+            "sequenceIssued": 14,
+            "sequenceHits": 14
           }
         },
-        "extraMsPerObservation": 0.13185654008438874
+        "extraMsPerObservation": 0.07791522823168417
       },
       "FULL": {
         "forecasts": 2607,
-        "accuracy": 0.7253548139624089,
-        "eventsIssued": 105,
+        "accuracy": 0.7242040659762179,
+        "eventsIssued": 98,
         "eventsActual": 775,
-        "truePositives": 81,
-        "precision": 0.7714285714285715,
-        "recall": 0.10451612903225807,
-        "f1": 0.18409090909090908,
-        "cpuMs": 33984.375,
-        "cpuMsPerObservation": 13.035817031070195,
+        "truePositives": 76,
+        "precision": 0.7755102040816326,
+        "recall": 0.09806451612903226,
+        "f1": 0.1741122565864834,
+        "cpuMs": 14265.625,
+        "cpuMsPerObservation": 5.47204641350211,
         "horizons": {
           "5": {
-            "visitIssued": 819,
-            "visitHits": 112,
-            "visitCeiling": 176,
-            "sequenceIssued": 0,
-            "sequenceHits": 0
-          },
-          "15": {
-            "visitIssued": 795,
-            "visitHits": 154,
-            "visitCeiling": 269,
-            "sequenceIssued": 0,
-            "sequenceHits": 0
-          },
-          "30": {
-            "visitIssued": 295,
-            "visitHits": 61,
-            "visitCeiling": 114,
+            "visitIssued": 702,
+            "visitHits": 101,
+            "visitCeiling": 147,
             "sequenceIssued": 5,
             "sequenceHits": 1
           },
+          "15": {
+            "visitIssued": 687,
+            "visitHits": 137,
+            "visitCeiling": 237,
+            "sequenceIssued": 2,
+            "sequenceHits": 0
+          },
+          "30": {
+            "visitIssued": 266,
+            "visitHits": 60,
+            "visitCeiling": 105,
+            "sequenceIssued": 46,
+            "sequenceHits": 15
+          },
           "60": {
-            "visitIssued": 193,
-            "visitHits": 51,
-            "visitCeiling": 103,
-            "sequenceIssued": 15,
-            "sequenceHits": 5
+            "visitIssued": 177,
+            "visitHits": 46,
+            "visitCeiling": 89,
+            "sequenceIssued": 82,
+            "sequenceHits": 44
           },
           "120": {
-            "visitIssued": 94,
+            "visitIssued": 93,
             "visitHits": 34,
-            "visitCeiling": 61,
-            "sequenceIssued": 21,
-            "sequenceHits": 17
+            "visitCeiling": 60,
+            "sequenceIssued": 64,
+            "sequenceHits": 38
           },
           "300": {
             "visitIssued": 28,
-            "visitHits": 12,
+            "visitHits": 13,
             "visitCeiling": 23,
-            "sequenceIssued": 25,
-            "sequenceHits": 22
+            "sequenceIssued": 14,
+            "sequenceHits": 14
           }
         },
-        "extraMsPerObservation": 0.14384349827387766
+        "extraMsPerObservation": 0.04794783275795922
       },
       "WIDE": {
         "forecasts": 2607,
@@ -884,53 +884,53 @@
         "precision": 0.540785498489426,
         "recall": 0.23096774193548386,
         "f1": 0.32368896925858953,
-        "cpuMs": 34593.75,
-        "cpuMsPerObservation": 13.269562715765247,
+        "cpuMs": 14578.125,
+        "cpuMsPerObservation": 5.591915995397008,
         "horizons": {
           "5": {
-            "visitIssued": 819,
-            "visitHits": 111,
-            "visitCeiling": 176,
-            "sequenceIssued": 0,
-            "sequenceHits": 0
-          },
-          "15": {
-            "visitIssued": 795,
-            "visitHits": 149,
-            "visitCeiling": 269,
-            "sequenceIssued": 0,
-            "sequenceHits": 0
-          },
-          "30": {
-            "visitIssued": 295,
-            "visitHits": 61,
-            "visitCeiling": 114,
+            "visitIssued": 702,
+            "visitHits": 100,
+            "visitCeiling": 147,
             "sequenceIssued": 5,
             "sequenceHits": 1
           },
+          "15": {
+            "visitIssued": 687,
+            "visitHits": 136,
+            "visitCeiling": 237,
+            "sequenceIssued": 2,
+            "sequenceHits": 0
+          },
+          "30": {
+            "visitIssued": 266,
+            "visitHits": 61,
+            "visitCeiling": 105,
+            "sequenceIssued": 46,
+            "sequenceHits": 14
+          },
           "60": {
-            "visitIssued": 193,
-            "visitHits": 47,
-            "visitCeiling": 103,
-            "sequenceIssued": 15,
-            "sequenceHits": 5
+            "visitIssued": 177,
+            "visitHits": 45,
+            "visitCeiling": 89,
+            "sequenceIssued": 82,
+            "sequenceHits": 41
           },
           "120": {
-            "visitIssued": 94,
-            "visitHits": 34,
-            "visitCeiling": 61,
-            "sequenceIssued": 21,
-            "sequenceHits": 15
+            "visitIssued": 93,
+            "visitHits": 33,
+            "visitCeiling": 60,
+            "sequenceIssued": 64,
+            "sequenceHits": 39
           },
           "300": {
             "visitIssued": 28,
             "visitHits": 12,
             "visitCeiling": 23,
-            "sequenceIssued": 25,
-            "sequenceHits": 23
+            "sequenceIssued": 14,
+            "sequenceHits": 14
           }
         },
-        "extraMsPerObservation": 0.3775891829689293
+        "extraMsPerObservation": 0.16781741465285727
       },
       "RARE": {
         "forecasts": 2607,
@@ -941,53 +941,53 @@
         "precision": 0.5292397660818714,
         "recall": 0.2335483870967742,
         "f1": 0.32408236347359,
-        "cpuMs": 34578.125,
-        "cpuMsPerObservation": 13.263569236670502,
+        "cpuMs": 14578.125,
+        "cpuMsPerObservation": 5.591915995397008,
         "horizons": {
           "5": {
-            "visitIssued": 819,
-            "visitHits": 111,
-            "visitCeiling": 176,
-            "sequenceIssued": 0,
-            "sequenceHits": 0
-          },
-          "15": {
-            "visitIssued": 795,
-            "visitHits": 149,
-            "visitCeiling": 269,
-            "sequenceIssued": 0,
-            "sequenceHits": 0
-          },
-          "30": {
-            "visitIssued": 295,
-            "visitHits": 61,
-            "visitCeiling": 114,
+            "visitIssued": 702,
+            "visitHits": 100,
+            "visitCeiling": 147,
             "sequenceIssued": 5,
             "sequenceHits": 1
           },
+          "15": {
+            "visitIssued": 687,
+            "visitHits": 136,
+            "visitCeiling": 237,
+            "sequenceIssued": 2,
+            "sequenceHits": 0
+          },
+          "30": {
+            "visitIssued": 266,
+            "visitHits": 61,
+            "visitCeiling": 105,
+            "sequenceIssued": 46,
+            "sequenceHits": 14
+          },
           "60": {
-            "visitIssued": 193,
-            "visitHits": 47,
-            "visitCeiling": 103,
-            "sequenceIssued": 15,
-            "sequenceHits": 5
+            "visitIssued": 177,
+            "visitHits": 45,
+            "visitCeiling": 89,
+            "sequenceIssued": 82,
+            "sequenceHits": 41
           },
           "120": {
-            "visitIssued": 94,
-            "visitHits": 34,
-            "visitCeiling": 61,
-            "sequenceIssued": 21,
-            "sequenceHits": 15
+            "visitIssued": 93,
+            "visitHits": 33,
+            "visitCeiling": 60,
+            "sequenceIssued": 64,
+            "sequenceHits": 39
           },
           "300": {
             "visitIssued": 28,
             "visitHits": 12,
             "visitCeiling": 23,
-            "sequenceIssued": 25,
-            "sequenceHits": 23
+            "sequenceIssued": 14,
+            "sequenceHits": 14
           }
         },
-        "extraMsPerObservation": 0.37159570387418484
+        "extraMsPerObservation": 0.16781741465285727
       },
       "FAST": {
         "forecasts": 2607,
@@ -998,53 +998,53 @@
         "precision": 0.5039787798408488,
         "recall": 0.24516129032258063,
         "f1": 0.3298611111111111,
-        "cpuMs": 34703.125,
-        "cpuMsPerObservation": 13.311517069428461,
+        "cpuMs": 14546.875,
+        "cpuMsPerObservation": 5.579929037207518,
         "horizons": {
           "5": {
-            "visitIssued": 819,
-            "visitHits": 111,
-            "visitCeiling": 176,
-            "sequenceIssued": 0,
-            "sequenceHits": 0
-          },
-          "15": {
-            "visitIssued": 795,
-            "visitHits": 149,
-            "visitCeiling": 269,
-            "sequenceIssued": 0,
-            "sequenceHits": 0
-          },
-          "30": {
-            "visitIssued": 295,
-            "visitHits": 61,
-            "visitCeiling": 114,
+            "visitIssued": 702,
+            "visitHits": 100,
+            "visitCeiling": 147,
             "sequenceIssued": 5,
             "sequenceHits": 1
           },
+          "15": {
+            "visitIssued": 687,
+            "visitHits": 136,
+            "visitCeiling": 237,
+            "sequenceIssued": 2,
+            "sequenceHits": 0
+          },
+          "30": {
+            "visitIssued": 266,
+            "visitHits": 61,
+            "visitCeiling": 105,
+            "sequenceIssued": 46,
+            "sequenceHits": 14
+          },
           "60": {
-            "visitIssued": 193,
-            "visitHits": 47,
-            "visitCeiling": 103,
-            "sequenceIssued": 15,
-            "sequenceHits": 5
+            "visitIssued": 177,
+            "visitHits": 45,
+            "visitCeiling": 89,
+            "sequenceIssued": 82,
+            "sequenceHits": 41
           },
           "120": {
-            "visitIssued": 94,
-            "visitHits": 34,
-            "visitCeiling": 61,
-            "sequenceIssued": 21,
-            "sequenceHits": 15
+            "visitIssued": 93,
+            "visitHits": 33,
+            "visitCeiling": 60,
+            "sequenceIssued": 64,
+            "sequenceHits": 39
           },
           "300": {
             "visitIssued": 28,
             "visitHits": 12,
             "visitCeiling": 23,
-            "sequenceIssued": 25,
-            "sequenceHits": 23
+            "sequenceIssued": 14,
+            "sequenceHits": 14
           }
         },
-        "extraMsPerObservation": 0.41954353663214405
+        "extraMsPerObservation": 0.15583045646336746
       },
       "PROTECTED": {
         "forecasts": 2607,
@@ -1055,53 +1055,53 @@
         "precision": 0.6603053435114504,
         "recall": 0.2232258064516129,
         "f1": 0.33365477338476374,
-        "cpuMs": 34250.0,
-        "cpuMsPerObservation": 13.13770617568086,
+        "cpuMs": 14453.125,
+        "cpuMsPerObservation": 5.5439681626390485,
         "horizons": {
           "5": {
-            "visitIssued": 819,
-            "visitHits": 111,
-            "visitCeiling": 176,
-            "sequenceIssued": 0,
-            "sequenceHits": 0
-          },
-          "15": {
-            "visitIssued": 795,
-            "visitHits": 149,
-            "visitCeiling": 269,
-            "sequenceIssued": 0,
-            "sequenceHits": 0
-          },
-          "30": {
-            "visitIssued": 295,
-            "visitHits": 61,
-            "visitCeiling": 114,
+            "visitIssued": 702,
+            "visitHits": 100,
+            "visitCeiling": 147,
             "sequenceIssued": 5,
             "sequenceHits": 1
           },
+          "15": {
+            "visitIssued": 687,
+            "visitHits": 136,
+            "visitCeiling": 237,
+            "sequenceIssued": 2,
+            "sequenceHits": 0
+          },
+          "30": {
+            "visitIssued": 266,
+            "visitHits": 61,
+            "visitCeiling": 105,
+            "sequenceIssued": 46,
+            "sequenceHits": 14
+          },
           "60": {
-            "visitIssued": 193,
-            "visitHits": 47,
-            "visitCeiling": 103,
-            "sequenceIssued": 15,
-            "sequenceHits": 5
+            "visitIssued": 177,
+            "visitHits": 45,
+            "visitCeiling": 89,
+            "sequenceIssued": 82,
+            "sequenceHits": 41
           },
           "120": {
-            "visitIssued": 94,
-            "visitHits": 34,
-            "visitCeiling": 61,
-            "sequenceIssued": 21,
-            "sequenceHits": 15
+            "visitIssued": 93,
+            "visitHits": 33,
+            "visitCeiling": 60,
+            "sequenceIssued": 64,
+            "sequenceHits": 39
           },
           "300": {
             "visitIssued": 28,
             "visitHits": 12,
             "visitCeiling": 23,
-            "sequenceIssued": 25,
-            "sequenceHits": 23
+            "sequenceIssued": 14,
+            "sequenceHits": 14
           }
         },
-        "extraMsPerObservation": 0.24573264288454233
+        "extraMsPerObservation": 0.11986958189489805
       }
     }
   },
@@ -1112,55 +1112,55 @@
     ],
     "observations": 2207,
     "secondsOfPlay": 2207,
-    "observeMeanMs": 5.209837245129135,
+    "observeMeanMs": 6.328995423652017,
     "majorityAccuracy": 0.8521541950113378,
     "arms": {
       "ORIGINAL": {
         "forecasts": 2205,
-        "accuracy": 0.8521541950113378,
-        "eventsIssued": 0,
+        "accuracy": 0.8512471655328798,
+        "eventsIssued": 255,
         "eventsActual": 326,
-        "truePositives": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1": 0.0,
-        "cpuMs": 9671.875,
-        "cpuMsPerObservation": 4.3823629361123695,
+        "truePositives": 120,
+        "precision": 0.47058823529411764,
+        "recall": 0.36809815950920244,
+        "f1": 0.41308089500860584,
+        "cpuMs": 11890.625,
+        "cpuMsPerObservation": 5.387686905301314,
         "horizons": {
           "5": {
-            "visitIssued": 143,
-            "visitHits": 30,
+            "visitIssued": 147,
+            "visitHits": 29,
             "visitCeiling": 33,
-            "sequenceIssued": 0,
+            "sequenceIssued": 16,
             "sequenceHits": 0
           },
           "15": {
-            "visitIssued": 68,
-            "visitHits": 13,
-            "visitCeiling": 22,
-            "sequenceIssued": 5,
+            "visitIssued": 90,
+            "visitHits": 16,
+            "visitCeiling": 26,
+            "sequenceIssued": 4,
             "sequenceHits": 1
           },
           "30": {
-            "visitIssued": 42,
+            "visitIssued": 67,
             "visitHits": 12,
-            "visitCeiling": 20,
-            "sequenceIssued": 10,
-            "sequenceHits": 3
+            "visitCeiling": 19,
+            "sequenceIssued": 13,
+            "sequenceHits": 5
           },
           "60": {
             "visitIssued": 32,
             "visitHits": 6,
-            "visitCeiling": 13,
-            "sequenceIssued": 7,
-            "sequenceHits": 4
+            "visitCeiling": 11,
+            "sequenceIssued": 2,
+            "sequenceHits": 2
           },
           "120": {
             "visitIssued": 14,
             "visitHits": 4,
-            "visitCeiling": 6,
-            "sequenceIssued": 6,
-            "sequenceHits": 2
+            "visitCeiling": 5,
+            "sequenceIssued": 0,
+            "sequenceHits": 0
           },
           "300": {
             "visitIssued": 2,
@@ -1174,50 +1174,50 @@
       },
       "BAYES": {
         "forecasts": 2205,
-        "accuracy": 0.8521541950113378,
-        "eventsIssued": 0,
+        "accuracy": 0.8507936507936508,
+        "eventsIssued": 254,
         "eventsActual": 326,
-        "truePositives": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1": 0.0,
-        "cpuMs": 9656.25,
-        "cpuMsPerObservation": 4.375283189850475,
+        "truePositives": 119,
+        "precision": 0.468503937007874,
+        "recall": 0.36503067484662577,
+        "f1": 0.41034482758620694,
+        "cpuMs": 11812.5,
+        "cpuMsPerObservation": 5.352288173991844,
         "horizons": {
           "5": {
-            "visitIssued": 143,
-            "visitHits": 30,
+            "visitIssued": 147,
+            "visitHits": 29,
             "visitCeiling": 33,
-            "sequenceIssued": 0,
+            "sequenceIssued": 16,
             "sequenceHits": 0
           },
           "15": {
-            "visitIssued": 68,
-            "visitHits": 13,
-            "visitCeiling": 22,
-            "sequenceIssued": 5,
+            "visitIssued": 90,
+            "visitHits": 16,
+            "visitCeiling": 26,
+            "sequenceIssued": 4,
             "sequenceHits": 1
           },
           "30": {
-            "visitIssued": 42,
+            "visitIssued": 67,
             "visitHits": 12,
-            "visitCeiling": 20,
-            "sequenceIssued": 10,
-            "sequenceHits": 3
+            "visitCeiling": 19,
+            "sequenceIssued": 13,
+            "sequenceHits": 5
           },
           "60": {
             "visitIssued": 32,
             "visitHits": 6,
-            "visitCeiling": 13,
-            "sequenceIssued": 7,
-            "sequenceHits": 4
+            "visitCeiling": 11,
+            "sequenceIssued": 2,
+            "sequenceHits": 2
           },
           "120": {
             "visitIssued": 14,
             "visitHits": 4,
-            "visitCeiling": 6,
-            "sequenceIssued": 6,
-            "sequenceHits": 2
+            "visitCeiling": 5,
+            "sequenceIssued": 0,
+            "sequenceHits": 0
           },
           "300": {
             "visitIssued": 2,
@@ -1227,54 +1227,54 @@
             "sequenceHits": 0
           }
         },
-        "extraMsPerObservation": -0.007079746261894115
+        "extraMsPerObservation": -0.03539873130947058
       },
       "JAHMM": {
         "forecasts": 2205,
-        "accuracy": 0.8521541950113378,
-        "eventsIssued": 0,
+        "accuracy": 0.890702947845805,
+        "eventsIssued": 170,
         "eventsActual": 326,
-        "truePositives": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1": 0.0,
-        "cpuMs": 9734.375,
-        "cpuMsPerObservation": 4.410681921159946,
+        "truePositives": 122,
+        "precision": 0.7176470588235294,
+        "recall": 0.37423312883435583,
+        "f1": 0.49193548387096775,
+        "cpuMs": 11890.625,
+        "cpuMsPerObservation": 5.387686905301314,
         "horizons": {
           "5": {
-            "visitIssued": 143,
-            "visitHits": 30,
+            "visitIssued": 147,
+            "visitHits": 29,
             "visitCeiling": 33,
-            "sequenceIssued": 0,
+            "sequenceIssued": 16,
             "sequenceHits": 0
           },
           "15": {
-            "visitIssued": 68,
-            "visitHits": 13,
-            "visitCeiling": 22,
-            "sequenceIssued": 5,
+            "visitIssued": 90,
+            "visitHits": 17,
+            "visitCeiling": 26,
+            "sequenceIssued": 4,
             "sequenceHits": 1
           },
           "30": {
-            "visitIssued": 42,
+            "visitIssued": 67,
             "visitHits": 12,
-            "visitCeiling": 20,
-            "sequenceIssued": 10,
-            "sequenceHits": 3
+            "visitCeiling": 19,
+            "sequenceIssued": 13,
+            "sequenceHits": 5
           },
           "60": {
             "visitIssued": 32,
             "visitHits": 6,
-            "visitCeiling": 13,
-            "sequenceIssued": 7,
-            "sequenceHits": 4
+            "visitCeiling": 11,
+            "sequenceIssued": 2,
+            "sequenceHits": 2
           },
           "120": {
             "visitIssued": 14,
             "visitHits": 4,
-            "visitCeiling": 6,
-            "sequenceIssued": 6,
-            "sequenceHits": 2
+            "visitCeiling": 5,
+            "sequenceIssued": 0,
+            "sequenceHits": 0
           },
           "300": {
             "visitIssued": 2,
@@ -1284,54 +1284,54 @@
             "sequenceHits": 0
           }
         },
-        "extraMsPerObservation": 0.02831898504757646
+        "extraMsPerObservation": 0.0
       },
       "MOA": {
         "forecasts": 2205,
-        "accuracy": 0.8521541950113378,
-        "eventsIssued": 0,
+        "accuracy": 0.8507936507936508,
+        "eventsIssued": 254,
         "eventsActual": 326,
-        "truePositives": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1": 0.0,
-        "cpuMs": 9687.5,
-        "cpuMsPerObservation": 4.389442682374264,
+        "truePositives": 119,
+        "precision": 0.468503937007874,
+        "recall": 0.36503067484662577,
+        "f1": 0.41034482758620694,
+        "cpuMs": 12000.0,
+        "cpuMsPerObservation": 5.437245129134572,
         "horizons": {
           "5": {
-            "visitIssued": 143,
-            "visitHits": 30,
+            "visitIssued": 147,
+            "visitHits": 29,
             "visitCeiling": 33,
-            "sequenceIssued": 0,
+            "sequenceIssued": 16,
             "sequenceHits": 0
           },
           "15": {
-            "visitIssued": 68,
-            "visitHits": 13,
-            "visitCeiling": 22,
-            "sequenceIssued": 5,
-            "sequenceHits": 1
+            "visitIssued": 90,
+            "visitHits": 16,
+            "visitCeiling": 26,
+            "sequenceIssued": 4,
+            "sequenceHits": 0
           },
           "30": {
-            "visitIssued": 42,
+            "visitIssued": 67,
             "visitHits": 12,
-            "visitCeiling": 20,
-            "sequenceIssued": 10,
-            "sequenceHits": 3
+            "visitCeiling": 19,
+            "sequenceIssued": 13,
+            "sequenceHits": 5
           },
           "60": {
             "visitIssued": 32,
             "visitHits": 6,
-            "visitCeiling": 13,
-            "sequenceIssued": 7,
-            "sequenceHits": 5
+            "visitCeiling": 11,
+            "sequenceIssued": 2,
+            "sequenceHits": 2
           },
           "120": {
             "visitIssued": 14,
             "visitHits": 4,
-            "visitCeiling": 6,
-            "sequenceIssued": 6,
-            "sequenceHits": 2
+            "visitCeiling": 5,
+            "sequenceIssued": 0,
+            "sequenceHits": 0
           },
           "300": {
             "visitIssued": 2,
@@ -1341,54 +1341,54 @@
             "sequenceHits": 0
           }
         },
-        "extraMsPerObservation": 0.007079746261894115
+        "extraMsPerObservation": 0.04955822383325792
       },
       "FULL": {
         "forecasts": 2205,
-        "accuracy": 0.8639455782312925,
-        "eventsIssued": 74,
+        "accuracy": 0.8929705215419501,
+        "eventsIssued": 171,
         "eventsActual": 326,
-        "truePositives": 39,
-        "precision": 0.527027027027027,
-        "recall": 0.1196319018404908,
-        "f1": 0.195,
-        "cpuMs": 9750.0,
-        "cpuMsPerObservation": 4.417761667421839,
+        "truePositives": 122,
+        "precision": 0.7134502923976608,
+        "recall": 0.37423312883435583,
+        "f1": 0.49094567404426565,
+        "cpuMs": 12000.0,
+        "cpuMsPerObservation": 5.437245129134572,
         "horizons": {
           "5": {
-            "visitIssued": 143,
-            "visitHits": 30,
+            "visitIssued": 147,
+            "visitHits": 29,
             "visitCeiling": 33,
-            "sequenceIssued": 0,
+            "sequenceIssued": 16,
             "sequenceHits": 0
           },
           "15": {
-            "visitIssued": 68,
-            "visitHits": 13,
-            "visitCeiling": 22,
-            "sequenceIssued": 5,
-            "sequenceHits": 1
+            "visitIssued": 90,
+            "visitHits": 17,
+            "visitCeiling": 26,
+            "sequenceIssued": 4,
+            "sequenceHits": 0
           },
           "30": {
-            "visitIssued": 42,
+            "visitIssued": 67,
             "visitHits": 12,
-            "visitCeiling": 20,
-            "sequenceIssued": 10,
-            "sequenceHits": 3
+            "visitCeiling": 19,
+            "sequenceIssued": 13,
+            "sequenceHits": 5
           },
           "60": {
             "visitIssued": 32,
             "visitHits": 6,
-            "visitCeiling": 13,
-            "sequenceIssued": 7,
-            "sequenceHits": 5
+            "visitCeiling": 11,
+            "sequenceIssued": 2,
+            "sequenceHits": 2
           },
           "120": {
             "visitIssued": 14,
             "visitHits": 4,
-            "visitCeiling": 6,
-            "sequenceIssued": 6,
-            "sequenceHits": 2
+            "visitCeiling": 5,
+            "sequenceIssued": 0,
+            "sequenceHits": 0
           },
           "300": {
             "visitIssued": 2,
@@ -1398,7 +1398,7 @@
             "sequenceHits": 0
           }
         },
-        "extraMsPerObservation": 0.03539873130946969
+        "extraMsPerObservation": 0.04955822383325792
       },
       "WIDE": {
         "forecasts": 2205,
@@ -1409,43 +1409,43 @@
         "precision": 0.6,
         "recall": 0.3773006134969325,
         "f1": 0.4632768361581921,
-        "cpuMs": 10015.625,
-        "cpuMsPerObservation": 4.538117353874037,
+        "cpuMs": 12390.625,
+        "cpuMsPerObservation": 5.614238785681922,
         "horizons": {
           "5": {
-            "visitIssued": 143,
-            "visitHits": 30,
+            "visitIssued": 147,
+            "visitHits": 29,
             "visitCeiling": 33,
-            "sequenceIssued": 0,
+            "sequenceIssued": 16,
             "sequenceHits": 0
           },
           "15": {
-            "visitIssued": 68,
-            "visitHits": 13,
-            "visitCeiling": 22,
-            "sequenceIssued": 5,
+            "visitIssued": 90,
+            "visitHits": 16,
+            "visitCeiling": 26,
+            "sequenceIssued": 4,
             "sequenceHits": 1
           },
           "30": {
-            "visitIssued": 42,
+            "visitIssued": 67,
             "visitHits": 12,
-            "visitCeiling": 20,
-            "sequenceIssued": 10,
-            "sequenceHits": 3
+            "visitCeiling": 19,
+            "sequenceIssued": 13,
+            "sequenceHits": 5
           },
           "60": {
             "visitIssued": 32,
             "visitHits": 6,
-            "visitCeiling": 13,
-            "sequenceIssued": 7,
-            "sequenceHits": 4
+            "visitCeiling": 11,
+            "sequenceIssued": 2,
+            "sequenceHits": 2
           },
           "120": {
             "visitIssued": 14,
             "visitHits": 4,
-            "visitCeiling": 6,
-            "sequenceIssued": 6,
-            "sequenceHits": 2
+            "visitCeiling": 5,
+            "sequenceIssued": 0,
+            "sequenceHits": 0
           },
           "300": {
             "visitIssued": 2,
@@ -1455,7 +1455,7 @@
             "sequenceHits": 0
           }
         },
-        "extraMsPerObservation": 0.15575441776166787
+        "extraMsPerObservation": 0.22655188038060725
       },
       "RARE": {
         "forecasts": 2205,
@@ -1466,43 +1466,43 @@
         "precision": 0.5753424657534246,
         "recall": 0.38650306748466257,
         "f1": 0.4623853211009174,
-        "cpuMs": 10046.875,
-        "cpuMsPerObservation": 4.552276846397825,
+        "cpuMs": 12406.25,
+        "cpuMsPerObservation": 5.621318531943815,
         "horizons": {
           "5": {
-            "visitIssued": 143,
-            "visitHits": 30,
+            "visitIssued": 147,
+            "visitHits": 29,
             "visitCeiling": 33,
-            "sequenceIssued": 0,
+            "sequenceIssued": 16,
             "sequenceHits": 0
           },
           "15": {
-            "visitIssued": 68,
-            "visitHits": 13,
-            "visitCeiling": 22,
-            "sequenceIssued": 5,
+            "visitIssued": 90,
+            "visitHits": 16,
+            "visitCeiling": 26,
+            "sequenceIssued": 4,
             "sequenceHits": 1
           },
           "30": {
-            "visitIssued": 42,
+            "visitIssued": 67,
             "visitHits": 12,
-            "visitCeiling": 20,
-            "sequenceIssued": 10,
-            "sequenceHits": 3
+            "visitCeiling": 19,
+            "sequenceIssued": 13,
+            "sequenceHits": 5
           },
           "60": {
             "visitIssued": 32,
             "visitHits": 6,
-            "visitCeiling": 13,
-            "sequenceIssued": 7,
-            "sequenceHits": 4
+            "visitCeiling": 11,
+            "sequenceIssued": 2,
+            "sequenceHits": 2
           },
           "120": {
             "visitIssued": 14,
             "visitHits": 4,
-            "visitCeiling": 6,
-            "sequenceIssued": 6,
-            "sequenceHits": 2
+            "visitCeiling": 5,
+            "sequenceIssued": 0,
+            "sequenceHits": 0
           },
           "300": {
             "visitIssued": 2,
@@ -1512,7 +1512,7 @@
             "sequenceHits": 0
           }
         },
-        "extraMsPerObservation": 0.16991391028545522
+        "extraMsPerObservation": 0.23363162664250048
       },
       "FAST": {
         "forecasts": 2205,
@@ -1523,43 +1523,43 @@
         "precision": 0.6298076923076923,
         "recall": 0.401840490797546,
         "f1": 0.4906367041198503,
-        "cpuMs": 10062.5,
-        "cpuMsPerObservation": 4.559356592659719,
+        "cpuMs": 12406.25,
+        "cpuMsPerObservation": 5.621318531943815,
         "horizons": {
           "5": {
-            "visitIssued": 143,
-            "visitHits": 30,
+            "visitIssued": 147,
+            "visitHits": 29,
             "visitCeiling": 33,
-            "sequenceIssued": 0,
+            "sequenceIssued": 16,
             "sequenceHits": 0
           },
           "15": {
-            "visitIssued": 68,
-            "visitHits": 13,
-            "visitCeiling": 22,
-            "sequenceIssued": 5,
+            "visitIssued": 90,
+            "visitHits": 16,
+            "visitCeiling": 26,
+            "sequenceIssued": 4,
             "sequenceHits": 1
           },
           "30": {
-            "visitIssued": 42,
+            "visitIssued": 67,
             "visitHits": 12,
-            "visitCeiling": 20,
-            "sequenceIssued": 10,
-            "sequenceHits": 3
+            "visitCeiling": 19,
+            "sequenceIssued": 13,
+            "sequenceHits": 5
           },
           "60": {
             "visitIssued": 32,
             "visitHits": 6,
-            "visitCeiling": 13,
-            "sequenceIssued": 7,
-            "sequenceHits": 4
+            "visitCeiling": 11,
+            "sequenceIssued": 2,
+            "sequenceHits": 2
           },
           "120": {
             "visitIssued": 14,
             "visitHits": 4,
-            "visitCeiling": 6,
-            "sequenceIssued": 6,
-            "sequenceHits": 2
+            "visitCeiling": 5,
+            "sequenceIssued": 0,
+            "sequenceHits": 0
           },
           "300": {
             "visitIssued": 2,
@@ -1569,54 +1569,54 @@
             "sequenceHits": 0
           }
         },
-        "extraMsPerObservation": 0.17699365654734933
+        "extraMsPerObservation": 0.23363162664250048
       },
       "PROTECTED": {
         "forecasts": 2205,
-        "accuracy": 0.9079365079365079,
-        "eventsIssued": 196,
+        "accuracy": 0.909750566893424,
+        "eventsIssued": 204,
         "eventsActual": 326,
-        "truePositives": 154,
-        "precision": 0.7857142857142857,
-        "recall": 0.4723926380368098,
-        "f1": 0.5900383141762452,
-        "cpuMs": 9890.625,
-        "cpuMsPerObservation": 4.481479383778885,
+        "truePositives": 159,
+        "precision": 0.7794117647058824,
+        "recall": 0.48773006134969327,
+        "f1": 0.6,
+        "cpuMs": 12265.625,
+        "cpuMsPerObservation": 5.5576008155867695,
         "horizons": {
           "5": {
-            "visitIssued": 143,
-            "visitHits": 30,
+            "visitIssued": 147,
+            "visitHits": 29,
             "visitCeiling": 33,
-            "sequenceIssued": 0,
+            "sequenceIssued": 16,
             "sequenceHits": 0
           },
           "15": {
-            "visitIssued": 68,
-            "visitHits": 13,
-            "visitCeiling": 22,
-            "sequenceIssued": 5,
+            "visitIssued": 90,
+            "visitHits": 16,
+            "visitCeiling": 26,
+            "sequenceIssued": 4,
             "sequenceHits": 1
           },
           "30": {
-            "visitIssued": 42,
+            "visitIssued": 67,
             "visitHits": 12,
-            "visitCeiling": 20,
-            "sequenceIssued": 10,
-            "sequenceHits": 3
+            "visitCeiling": 19,
+            "sequenceIssued": 13,
+            "sequenceHits": 5
           },
           "60": {
             "visitIssued": 32,
             "visitHits": 6,
-            "visitCeiling": 13,
-            "sequenceIssued": 7,
-            "sequenceHits": 4
+            "visitCeiling": 11,
+            "sequenceIssued": 2,
+            "sequenceHits": 2
           },
           "120": {
             "visitIssued": 14,
             "visitHits": 4,
-            "visitCeiling": 6,
-            "sequenceIssued": 6,
-            "sequenceHits": 2
+            "visitCeiling": 5,
+            "sequenceIssued": 0,
+            "sequenceHits": 0
           },
           "300": {
             "visitIssued": 2,
@@ -1626,7 +1626,7 @@
             "sequenceHits": 0
           }
         },
-        "extraMsPerObservation": 0.09911644766651584
+        "extraMsPerObservation": 0.16991391028545522
       }
     },
     "persistence": {
@@ -1637,35 +1637,35 @@
           "f1": 0.7413793103448276
         },
         "PROTECTED": {
-          "precision": 0.7857142857142857,
-          "recall": 0.6637931034482759,
-          "f1": 0.719626168224299
+          "precision": 0.7794117647058824,
+          "recall": 0.6853448275862069,
+          "f1": 0.7293577981651377
         },
         "MOA": {
-          "precision": 0,
-          "recall": 0.0,
-          "f1": 0.0
+          "precision": 0.47058823529411764,
+          "recall": 0.5172413793103449,
+          "f1": 0.49281314168377827
         },
         "JAHMM": {
-          "precision": 0,
-          "recall": 0.0,
-          "f1": 0.0
+          "precision": 0.7176470588235294,
+          "recall": 0.5258620689655172,
+          "f1": 0.6069651741293532
         },
         "ORIGINAL": {
-          "precision": 0,
-          "recall": 0.0,
-          "f1": 0.0
+          "precision": 0.47058823529411764,
+          "recall": 0.5172413793103449,
+          "f1": 0.49281314168377827
         }
       },
       "bursts": {
         "continues": {
           "seconds": 172,
-          "PROTECTED": 0.8953488372093024,
+          "PROTECTED": 0.9244186046511628,
           "PERSIST": 1.0
         },
         "ends": {
           "seconds": 59,
-          "PROTECTED": 0.288135593220339,
+          "PROTECTED": 0.2711864406779661,
           "PERSIST": 0.0
         },
         "starts": {
@@ -1680,7 +1680,7 @@
         },
         "idle": {
           "seconds": 1912,
-          "PROTECTED": 1.0,
+          "PROTECTED": 0.9994769874476988,
           "PERSIST": 1.0
         }
       }
@@ -1693,7 +1693,7 @@
     ],
     "observations": 444,
     "secondsOfPlay": 2220,
-    "observeMeanMs": 36.75463761261261,
+    "observeMeanMs": 7.3838081081081075,
     "majorityAccuracy": 0.8671171171171171,
     "arms": {
       "ORIGINAL": {
@@ -1705,8 +1705,8 @@
         "precision": 0.5,
         "recall": 0.03389830508474576,
         "f1": 0.06349206349206349,
-        "cpuMs": 5734.375,
-        "cpuMsPerObservation": 12.91525900900901,
+        "cpuMs": 2578.125,
+        "cpuMsPerObservation": 5.806587837837838,
         "horizons": {
           "5": {
             "visitIssued": 141,
@@ -1718,36 +1718,36 @@
           "15": {
             "visitIssued": 140,
             "visitHits": 12,
-            "visitCeiling": 30,
+            "visitCeiling": 31,
             "sequenceIssued": 0,
             "sequenceHits": 0
           },
           "30": {
-            "visitIssued": 42,
+            "visitIssued": 67,
             "visitHits": 11,
-            "visitCeiling": 20,
-            "sequenceIssued": 0,
+            "visitCeiling": 21,
+            "sequenceIssued": 1,
             "sequenceHits": 0
           },
           "60": {
             "visitIssued": 22,
             "visitHits": 7,
             "visitCeiling": 10,
-            "sequenceIssued": 3,
+            "sequenceIssued": 6,
             "sequenceHits": 1
           },
           "120": {
             "visitIssued": 14,
             "visitHits": 4,
             "visitCeiling": 5,
-            "sequenceIssued": 9,
-            "sequenceHits": 1
+            "sequenceIssued": 1,
+            "sequenceHits": 0
           },
           "300": {
             "visitIssued": 2,
             "visitHits": 0,
             "visitCeiling": 0,
-            "sequenceIssued": 1,
+            "sequenceIssued": 0,
             "sequenceHits": 0
           }
         },
@@ -1762,8 +1762,8 @@
         "precision": 0.5,
         "recall": 0.03389830508474576,
         "f1": 0.06349206349206349,
-        "cpuMs": 5718.75,
-        "cpuMsPerObservation": 12.880067567567568,
+        "cpuMs": 2593.75,
+        "cpuMsPerObservation": 5.8417792792792795,
         "horizons": {
           "5": {
             "visitIssued": 141,
@@ -1775,40 +1775,40 @@
           "15": {
             "visitIssued": 140,
             "visitHits": 12,
-            "visitCeiling": 30,
+            "visitCeiling": 31,
             "sequenceIssued": 0,
             "sequenceHits": 0
           },
           "30": {
-            "visitIssued": 42,
+            "visitIssued": 67,
             "visitHits": 11,
-            "visitCeiling": 20,
-            "sequenceIssued": 0,
+            "visitCeiling": 21,
+            "sequenceIssued": 1,
             "sequenceHits": 0
           },
           "60": {
             "visitIssued": 22,
             "visitHits": 7,
             "visitCeiling": 10,
-            "sequenceIssued": 3,
+            "sequenceIssued": 6,
             "sequenceHits": 1
           },
           "120": {
             "visitIssued": 14,
             "visitHits": 4,
             "visitCeiling": 5,
-            "sequenceIssued": 9,
-            "sequenceHits": 1
+            "sequenceIssued": 1,
+            "sequenceHits": 0
           },
           "300": {
             "visitIssued": 2,
             "visitHits": 0,
             "visitCeiling": 0,
-            "sequenceIssued": 1,
+            "sequenceIssued": 0,
             "sequenceHits": 0
           }
         },
-        "extraMsPerObservation": -0.03519144144144093
+        "extraMsPerObservation": 0.03519144144144182
       },
       "JAHMM": {
         "forecasts": 444,
@@ -1819,8 +1819,8 @@
         "precision": 0.5,
         "recall": 0.03389830508474576,
         "f1": 0.06349206349206349,
-        "cpuMs": 5781.25,
-        "cpuMsPerObservation": 13.020833333333334,
+        "cpuMs": 2593.75,
+        "cpuMsPerObservation": 5.8417792792792795,
         "horizons": {
           "5": {
             "visitIssued": 141,
@@ -1832,40 +1832,40 @@
           "15": {
             "visitIssued": 140,
             "visitHits": 12,
-            "visitCeiling": 30,
+            "visitCeiling": 31,
             "sequenceIssued": 0,
             "sequenceHits": 0
           },
           "30": {
-            "visitIssued": 42,
+            "visitIssued": 67,
             "visitHits": 11,
-            "visitCeiling": 20,
-            "sequenceIssued": 0,
+            "visitCeiling": 21,
+            "sequenceIssued": 1,
             "sequenceHits": 0
           },
           "60": {
             "visitIssued": 22,
             "visitHits": 7,
             "visitCeiling": 10,
-            "sequenceIssued": 3,
+            "sequenceIssued": 6,
             "sequenceHits": 1
           },
           "120": {
             "visitIssued": 14,
             "visitHits": 4,
             "visitCeiling": 5,
-            "sequenceIssued": 9,
-            "sequenceHits": 1
+            "sequenceIssued": 1,
+            "sequenceHits": 0
           },
           "300": {
             "visitIssued": 2,
             "visitHits": 0,
             "visitCeiling": 0,
-            "sequenceIssued": 1,
+            "sequenceIssued": 0,
             "sequenceHits": 0
           }
         },
-        "extraMsPerObservation": 0.10557432432432456
+        "extraMsPerObservation": 0.03519144144144182
       },
       "MOA": {
         "forecasts": 444,
@@ -1876,8 +1876,8 @@
         "precision": 0.5,
         "recall": 0.03389830508474576,
         "f1": 0.06349206349206349,
-        "cpuMs": 5796.875,
-        "cpuMsPerObservation": 13.056024774774775,
+        "cpuMs": 2625.0,
+        "cpuMsPerObservation": 5.912162162162162,
         "horizons": {
           "5": {
             "visitIssued": 141,
@@ -1889,40 +1889,40 @@
           "15": {
             "visitIssued": 140,
             "visitHits": 12,
-            "visitCeiling": 30,
+            "visitCeiling": 31,
             "sequenceIssued": 0,
             "sequenceHits": 0
           },
           "30": {
-            "visitIssued": 42,
+            "visitIssued": 67,
             "visitHits": 12,
-            "visitCeiling": 20,
-            "sequenceIssued": 0,
+            "visitCeiling": 21,
+            "sequenceIssued": 1,
             "sequenceHits": 0
           },
           "60": {
             "visitIssued": 22,
             "visitHits": 8,
             "visitCeiling": 10,
-            "sequenceIssued": 3,
+            "sequenceIssued": 6,
             "sequenceHits": 1
           },
           "120": {
             "visitIssued": 14,
             "visitHits": 4,
             "visitCeiling": 5,
-            "sequenceIssued": 9,
-            "sequenceHits": 1
+            "sequenceIssued": 1,
+            "sequenceHits": 0
           },
           "300": {
             "visitIssued": 2,
             "visitHits": 0,
             "visitCeiling": 0,
-            "sequenceIssued": 1,
+            "sequenceIssued": 0,
             "sequenceHits": 0
           }
         },
-        "extraMsPerObservation": 0.1407657657657655
+        "extraMsPerObservation": 0.10557432432432456
       },
       "FULL": {
         "forecasts": 444,
@@ -1933,8 +1933,8 @@
         "precision": 0.6,
         "recall": 0.05084745762711865,
         "f1": 0.09375000000000001,
-        "cpuMs": 5796.875,
-        "cpuMsPerObservation": 13.056024774774775,
+        "cpuMs": 2625.0,
+        "cpuMsPerObservation": 5.912162162162162,
         "horizons": {
           "5": {
             "visitIssued": 141,
@@ -1946,40 +1946,40 @@
           "15": {
             "visitIssued": 140,
             "visitHits": 12,
-            "visitCeiling": 30,
+            "visitCeiling": 31,
             "sequenceIssued": 0,
             "sequenceHits": 0
           },
           "30": {
-            "visitIssued": 42,
+            "visitIssued": 67,
             "visitHits": 12,
-            "visitCeiling": 20,
-            "sequenceIssued": 0,
+            "visitCeiling": 21,
+            "sequenceIssued": 1,
             "sequenceHits": 0
           },
           "60": {
             "visitIssued": 22,
             "visitHits": 8,
             "visitCeiling": 10,
-            "sequenceIssued": 3,
+            "sequenceIssued": 6,
             "sequenceHits": 1
           },
           "120": {
             "visitIssued": 14,
             "visitHits": 4,
             "visitCeiling": 5,
-            "sequenceIssued": 9,
-            "sequenceHits": 1
+            "sequenceIssued": 1,
+            "sequenceHits": 0
           },
           "300": {
             "visitIssued": 2,
             "visitHits": 0,
             "visitCeiling": 0,
-            "sequenceIssued": 1,
+            "sequenceIssued": 0,
             "sequenceHits": 0
           }
         },
-        "extraMsPerObservation": 0.1407657657657655
+        "extraMsPerObservation": 0.10557432432432456
       },
       "WIDE": {
         "forecasts": 444,
@@ -1990,8 +1990,8 @@
         "precision": 0.47368421052631576,
         "recall": 0.3050847457627119,
         "f1": 0.3711340206185567,
-        "cpuMs": 6031.25,
-        "cpuMsPerObservation": 13.583896396396396,
+        "cpuMs": 2656.25,
+        "cpuMsPerObservation": 5.982545045045045,
         "horizons": {
           "5": {
             "visitIssued": 141,
@@ -2003,40 +2003,40 @@
           "15": {
             "visitIssued": 140,
             "visitHits": 12,
-            "visitCeiling": 30,
+            "visitCeiling": 31,
             "sequenceIssued": 0,
             "sequenceHits": 0
           },
           "30": {
-            "visitIssued": 42,
+            "visitIssued": 67,
             "visitHits": 11,
-            "visitCeiling": 20,
-            "sequenceIssued": 0,
+            "visitCeiling": 21,
+            "sequenceIssued": 1,
             "sequenceHits": 0
           },
           "60": {
             "visitIssued": 22,
             "visitHits": 7,
             "visitCeiling": 10,
-            "sequenceIssued": 3,
+            "sequenceIssued": 6,
             "sequenceHits": 1
           },
           "120": {
             "visitIssued": 14,
             "visitHits": 4,
             "visitCeiling": 5,
-            "sequenceIssued": 9,
-            "sequenceHits": 1
+            "sequenceIssued": 1,
+            "sequenceHits": 0
           },
           "300": {
             "visitIssued": 2,
             "visitHits": 0,
             "visitCeiling": 0,
-            "sequenceIssued": 1,
+            "sequenceIssued": 0,
             "sequenceHits": 0
           }
         },
-        "extraMsPerObservation": 0.6686373873873865
+        "extraMsPerObservation": 0.1759572072072073
       },
       "RARE": {
         "forecasts": 444,
@@ -2047,8 +2047,8 @@
         "precision": 0.475,
         "recall": 0.3220338983050847,
         "f1": 0.3838383838383838,
-        "cpuMs": 6015.625,
-        "cpuMsPerObservation": 13.548704954954955,
+        "cpuMs": 2656.25,
+        "cpuMsPerObservation": 5.982545045045045,
         "horizons": {
           "5": {
             "visitIssued": 141,
@@ -2060,40 +2060,40 @@
           "15": {
             "visitIssued": 140,
             "visitHits": 12,
-            "visitCeiling": 30,
+            "visitCeiling": 31,
             "sequenceIssued": 0,
             "sequenceHits": 0
           },
           "30": {
-            "visitIssued": 42,
+            "visitIssued": 67,
             "visitHits": 11,
-            "visitCeiling": 20,
-            "sequenceIssued": 0,
+            "visitCeiling": 21,
+            "sequenceIssued": 1,
             "sequenceHits": 0
           },
           "60": {
             "visitIssued": 22,
             "visitHits": 7,
             "visitCeiling": 10,
-            "sequenceIssued": 3,
+            "sequenceIssued": 6,
             "sequenceHits": 1
           },
           "120": {
             "visitIssued": 14,
             "visitHits": 4,
             "visitCeiling": 5,
-            "sequenceIssued": 9,
-            "sequenceHits": 1
+            "sequenceIssued": 1,
+            "sequenceHits": 0
           },
           "300": {
             "visitIssued": 2,
             "visitHits": 0,
             "visitCeiling": 0,
-            "sequenceIssued": 1,
+            "sequenceIssued": 0,
             "sequenceHits": 0
           }
         },
-        "extraMsPerObservation": 0.6334459459459456
+        "extraMsPerObservation": 0.1759572072072073
       },
       "FAST": {
         "forecasts": 444,
@@ -2104,8 +2104,8 @@
         "precision": 0.4146341463414634,
         "recall": 0.288135593220339,
         "f1": 0.33999999999999997,
-        "cpuMs": 5921.875,
-        "cpuMsPerObservation": 13.337556306306306,
+        "cpuMs": 2703.125,
+        "cpuMsPerObservation": 6.08811936936937,
         "horizons": {
           "5": {
             "visitIssued": 141,
@@ -2117,40 +2117,40 @@
           "15": {
             "visitIssued": 140,
             "visitHits": 12,
-            "visitCeiling": 30,
+            "visitCeiling": 31,
             "sequenceIssued": 0,
             "sequenceHits": 0
           },
           "30": {
-            "visitIssued": 42,
+            "visitIssued": 67,
             "visitHits": 11,
-            "visitCeiling": 20,
-            "sequenceIssued": 0,
+            "visitCeiling": 21,
+            "sequenceIssued": 1,
             "sequenceHits": 0
           },
           "60": {
             "visitIssued": 22,
             "visitHits": 7,
             "visitCeiling": 10,
-            "sequenceIssued": 3,
+            "sequenceIssued": 6,
             "sequenceHits": 1
           },
           "120": {
             "visitIssued": 14,
             "visitHits": 4,
             "visitCeiling": 5,
-            "sequenceIssued": 9,
-            "sequenceHits": 1
+            "sequenceIssued": 1,
+            "sequenceHits": 0
           },
           "300": {
             "visitIssued": 2,
             "visitHits": 0,
             "visitCeiling": 0,
-            "sequenceIssued": 1,
+            "sequenceIssued": 0,
             "sequenceHits": 0
           }
         },
-        "extraMsPerObservation": 0.4222972972972965
+        "extraMsPerObservation": 0.2815315315315319
       },
       "PROTECTED": {
         "forecasts": 444,
@@ -2161,8 +2161,8 @@
         "precision": 0.8181818181818182,
         "recall": 0.4576271186440678,
         "f1": 0.5869565217391305,
-        "cpuMs": 6000.0,
-        "cpuMsPerObservation": 13.513513513513514,
+        "cpuMs": 2703.125,
+        "cpuMsPerObservation": 6.08811936936937,
         "horizons": {
           "5": {
             "visitIssued": 141,
@@ -2174,40 +2174,40 @@
           "15": {
             "visitIssued": 140,
             "visitHits": 12,
-            "visitCeiling": 30,
+            "visitCeiling": 31,
             "sequenceIssued": 0,
             "sequenceHits": 0
           },
           "30": {
-            "visitIssued": 42,
+            "visitIssued": 67,
             "visitHits": 11,
-            "visitCeiling": 20,
-            "sequenceIssued": 0,
+            "visitCeiling": 21,
+            "sequenceIssued": 1,
             "sequenceHits": 0
           },
           "60": {
             "visitIssued": 22,
             "visitHits": 7,
             "visitCeiling": 10,
-            "sequenceIssued": 3,
+            "sequenceIssued": 6,
             "sequenceHits": 1
           },
           "120": {
             "visitIssued": 14,
             "visitHits": 4,
             "visitCeiling": 5,
-            "sequenceIssued": 9,
-            "sequenceHits": 1
+            "sequenceIssued": 1,
+            "sequenceHits": 0
           },
           "300": {
             "visitIssued": 2,
             "visitHits": 0,
             "visitCeiling": 0,
-            "sequenceIssued": 1,
+            "sequenceIssued": 0,
             "sequenceHits": 0
           }
         },
-        "extraMsPerObservation": 0.5982545045045047
+        "extraMsPerObservation": 0.2815315315315319
       }
     }
   }

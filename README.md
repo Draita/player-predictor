@@ -10,7 +10,7 @@ called PP2 (Player Predictor 2) below.
   <img src="paper/figures/anim_forecast.gif" width="860" alt="Replay of a recorded session: player path with the 30-second visit forecast on the left, next-second action probabilities against real actions on the right">
   <br><sub><b>A real recorded session, replayed.</b> Left: the player's path and the cell PP2 expects them to
   visit within 30 s. Right: PP2's estimated chance of an action in the next second (blue). It rises during
-  bursts of real actions (black ticks). The single-tree learner (orange) stays flat.</sub>
+  bursts of real actions (black ticks). The single-tree learner (orange) barely reacts.</sub>
 </p>
 
 ## In one minute
@@ -21,12 +21,12 @@ where they look, how they move and what they just did.
 
 | Result | Number |
 |---|---|
-| **Best of all 20 designs on new players.** The simpler learners never predicted a single action. | 79 % of its action predictions were right on unseen sessions (F1 0.59; next best 0.49) |
-| **The most precise forecaster tested**, including the "repeat last second" baseline | 0.79 vs 0.74 precision |
-| **Predicts when a player is about to stop**, which no repeat-the-last-thing rule can do | 71 % of burst ends predicted on development data (rule: 0 %) |
+| **Top of all 20 designs in every setting tested**, and clearly ahead on new players | 78 % of its action predictions were right on unseen sessions (F1 0.60; next best 0.49) |
+| **The most precise forecaster tested**, including the "repeat last second" baseline | 0.78 vs 0.74 precision |
+| **Predicts when a player is about to stop**, which no repeat-the-last-thing rule can do | 69 % of burst ends predicted on development data (rule: 0 %) |
 | **Works with limited information**: only 3 snapshots every 15 s | 82 % precision |
-| **Learns fast** from a cold start | first correct forecast after ~2 min; F1 ≈ 0.7 within 10 min |
-| **Cheap enough for a game server** | 0.36 ms per update, under 1 % of a game tick |
+| **Learns fast** from a cold start | first correct forecast after 16 s; F1 ≈ 0.7 within 10 min |
+| **Cheap enough for a game server** | 0.1–0.3 ms per update, under 1 % of a game tick |
 
 <details>
 <summary><b>How to read the numbers</b> (precision, recall, F1, bursts, persistence)</summary>
@@ -104,7 +104,9 @@ flowchart LR
   Longer horizons use the spatial reasoner's top-ranked visit, sequence and activity directly.
 - **Spatial reasoner.** Techniques such as `gaze`, `raycast`, `route`, `entrance`, `return`, `familiar` and
   `opening` propose destination cells. Rules learned online (conditions → outcome within *N* s,
-  Brier-scored) and timed exit odds learned from `FloodSpace` rooms and caves re-rank them.
+  Brier-scored) and timed exit odds learned from `FloodSpace` rooms and caves re-rank them. The rule table is
+  capped, so 30 % of it is a probation pool where new rules get tested before they compete with proven
+  ones (see §4.6).
 - **Gated challengers.** HMM, Bayesian-decay and cost-shaping variants can replace the shipped choice only
   when matured, paired feedback in the same session and horizon shows they win. The shipped predictor trains
   none of them.
@@ -134,23 +136,25 @@ pass, so differences come from the models and not from the data.
 | Holdout, every second observed | Accuracy | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|
 | Always predict "nothing" | 0.852 | n/a | 0.00 | 0.00 |
-| Version 1 rule system | 0.852 | n/a | 0.00 | 0.00 |
-| Single decision tree (Hoeffding) | 0.852 | n/a | 0.00 | 0.00 |
-| Hidden Markov model (Jahmm) | 0.852 | n/a | 0.00 | 0.00 |
-| Tree + HMM + Bayes combined | 0.864 | 0.53 | 0.12 | 0.20 |
+| Version 1 rule system | 0.851 | 0.47 | 0.37 | 0.41 |
+| Single decision tree (Hoeffding) | 0.851 | 0.47 | 0.37 | 0.41 |
+| Hidden Markov model (Jahmm) | 0.891 | 0.72 | 0.37 | 0.49 |
+| Tree + HMM + Bayes combined | 0.893 | 0.71 | 0.37 | 0.49 |
 | Forest, faster tree growth | 0.883 | 0.63 | 0.40 | 0.49 |
 | Forest, 22 action types | 0.879 | 0.60 | 0.38 | 0.46 |
-| **PP2 (5-tree forest)** | **0.908** | **0.79** | **0.47** | **0.59** |
+| **PP2 (5-tree forest)** | **0.910** | **0.78** | **0.49** | **0.60** |
 
 <img align="right" src="paper/figures/fig2_precision_recall.png" width="420" alt="Precision vs recall on holdout dense">
 
-- **On new players, the simpler learners gave up.** The rule system, the single tree, the HMM and the
-  Bayesian counts all fell back to always predicting "nothing". PP2 committed to predictions, and 79 % of them were right.
+- **Clearly ahead on new players.** Every design makes real predictions, but PP2 leads by a wide margin:
+  F1 0.60 against 0.49 for the next best, and 78 % of its predictions were right. (An earlier version of this
+  table showed the simpler learners at zero. That was a bug, found and fixed in §4.6.)
 - **It holds up with little information.** With only 3 snapshots per 15 s, PP2 kept **82 % precision**.
   Every other forest variant fell below 50 %.
-- **Clear winner where it counts.** PP2 has the best F1 on both holdout settings. On development data two
-  forest variants scored about the same (F1 0.43–0.44 vs PP2's 0.43) at lower precision, and both fell
-  clearly behind on the holdout sessions.
+- **Top in all four settings.** No design beats PP2's F1 on development or holdout data, dense or sparse.
+  Three variants tie with it because they share its next-second model and differ only in longer forecasts.
+  The closest real competitor is the fast-growing forest on development data with sparse observations
+  (0.330 vs PP2's 0.334), and PP2 is far more precise there (66 % vs 50 %).
 
 <br clear="right">
 
@@ -164,23 +168,23 @@ on dense data, on the four core actions.
 
 | Every second observed | Precision: PP2 vs persistence | Recall | F1 |
 |---|---:|---:|---:|
-| Development | **0.72** vs 0.56 | 0.36 vs **0.56** | 0.48 vs **0.56** |
-| Holdout | **0.79** vs 0.74 | 0.66 vs **0.74** | 0.72 vs **0.74** |
+| Development | **0.72** vs 0.56 | 0.39 vs **0.56** | 0.51 vs **0.56** |
+| Holdout | **0.78** vs 0.74 | 0.69 vs **0.74** | 0.73 vs **0.74** |
 
-On the holdout sessions **PP2 matches persistence on F1 (0.72 vs 0.74) while being more precise**. Splitting
+On the holdout sessions **PP2 matches persistence on F1 (0.73 vs 0.74) while being more precise**. Splitting
 the seconds by what the player was doing shows why:
 
 | Situation | Seconds (dev / holdout) | PP2 right | Persistence right |
 |---|---:|---:|---:|
-| **A burst ends** (player stops) | 1319 / 59 | **71 % / 29 %** | 0 % |
-| A burst continues | 1829 / 172 | 63 % / 90 % | 100 % |
+| **A burst ends** (player stops) | 1319 / 59 | **69 % / 27 %** | 0 % |
+| A burst continues | 1829 / 172 | 67 % / 92 % | 100 % |
 | Idle, stays idle | 8387 / 1912 | 100 % | 100 % |
 
 - **PP2 has learned when a player is about to stop**: turning away, starting to walk, sprinting off.
   Persistence can never predict that, because it only repeats the last second. This is where PP2's higher
   precision comes from.
-- **Its remaining gap is caution.** It sometimes calls a burst over while the player keeps going (37 % of
-  continuing seconds on dev, 10 % on holdout). Calibrating that stop decision is the first roadmap item.
+- **Its remaining gap is caution.** It sometimes calls a burst over while the player keeps going (33 % of
+  continuing seconds on dev, 8 % on holdout). Calibrating that stop decision is the first roadmap item.
 - **Next frontier: predicting when a burst starts.** Neither PP2 nor persistence sees the first action of a
   burst coming yet. For an opponent this is the most valuable prediction of all.
 - Position is not compared with persistence. "Still in the same spot" and PP2's "will move into this new
@@ -194,31 +198,65 @@ the seconds by what the player was doing shows why:
 
 The model is created empty at minute 0 and learns as the player plays (one uninterrupted 88-minute session).
 
-- **Useful within minutes.** Its first correct forecast came after 117 seconds of play. On the session above
-  it reached F1 ≈ 0.7 within 10 minutes.
-- **It adapts when the player changes.** Around minute 40 this player's behaviour shifts. The version 1 rule
-  system and the single tree drop to F1 0.28 and 0.36, and the tree takes 30 minutes to recover. PP2 stays
-  near 0.6, because its forest replaces trees that stop working.
+- **Useful within minutes.** Its first correct forecast came 16 seconds into the session, and it reached
+  F1 ≈ 0.7 within 10 minutes.
+- **It stays ahead of its ancestors.** From minute 10 on, PP2 is above the version 1 rule system and the
+  single tree at every point, ending at 0.63 against 0.58–0.59. On this long, bursty session it tracks
+  persistence within about 0.01 the whole way and ends level with it (0.63 vs 0.62).
+- **The old curve told a different story.** In an earlier version of this figure the rule system and the
+  single tree collapsed after minute 40, to 0.28 and 0.36. That looked like the player changing behaviour,
+  but it was the rule-table freeze described in §4.6.
 
 ### 4.4 It is cheap
 
 ![Update time and cost per learner](paper/figures/fig3_cost.png)
 
 - **No training phase.** One small update per observation: no batches, no GPU.
-- **0.36 ms per update** on one CPU core on top of the shared spatial reasoner. That is under 1 % of a 50 ms
-  server tick.
-- The fancier forest variants cost *more* CPU than PP2 and scored *lower*.
-- The left panel measures the benchmark build, which runs all 20 designs at once (15–37 ms). The shipped
-  predictor runs only PP2.
+- **0.1–0.3 ms per update** on one CPU core on top of the shared spatial reasoner, depending on the
+  dataset. That is under 1 % of a 50 ms server tick.
+- The fancier forest variants cost more CPU than PP2 on three of the four datasets, and scored *lower* on
+  all four.
+- The left panel measures the benchmark build, which runs all 20 designs at once (4–7 ms per observation).
+  The shipped predictor runs only PP2. Timings vary between runs on the same machine, so treat them as
+  orders of magnitude.
 
 ### 4.5 Where the player will be
 
 ![Visit precision by horizon](paper/figures/fig4_horizons.png)
 
 Place forecasts come from the spatial reasoner, which both versions share. They get *better* the further
-ahead they look: from 6–21 % at 5 s to about 30–40 % at 2–5 minutes, because players return to familiar
+ahead they look: from 6–20 % at 5 s to about 30–46 % at 2–5 minutes, because players return to familiar
 places. The dotted line is the best that re-ranking the proposed places could reach. Closing that gap is on
 the roadmap.
+
+### 4.6 A bug the benchmark caught
+
+Testing on more players showed the version 1 rule system going silent when a predictor ran for a long time.
+Tracing it showed why. The rule table is capped at 8 192 rules and fills within the first two minutes of
+play. After that, every clean-up deleted the newest rules first, because it kept the rules with the most
+evidence and a brand-new rule has none. New rules were deleted before they were tested even once, so **the
+learner effectively froze after two minutes**.
+
+The fix is a **probation pool**. 30 % of the table is reserved for new rules, and every forecast window tests
+up to 256 of them. When the pool is full, rules that lose to their simpler parent rule go first, then the
+newest untested ones, so older candidates keep their place until they are judged. A pattern that keeps
+happening is simply discovered again.
+
+| Holdout, every second observed (F1) | Before | After |
+|---|---:|---:|
+| Version 1 rule system | 0.00 | **0.41** |
+| Hidden Markov model | 0.00 | **0.49** |
+| PP2 | 0.59 | **0.60** |
+
+- **PP2 itself barely moves.** The rules feed only 20 % of its blend, and its forest never had the problem.
+- **The baselines are now fair**, so PP2's lead is more convincing, not less.
+- **No more reset per dimension.** On a third player's session with several portal trips, one predictor
+  kept across dimensions used to leave the rules at F1 0.00. With probation they reach 0.40, slightly better
+  than restarting at every portal (0.38).
+- **No measurable slowdown.** The extra trials run inside the shared spatial reasoner. With all 20 designs
+  running, the benchmark took 4–7 ms per observation after the fix, inside the range of earlier runs.
+- **Place forecasts change in both directions.** On development data 5-minute visit precision rose from
+  39 % to 46 %. On holdout, 30-second precision fell from 29 % to 18 %.
 
 ## 5 · Limitations
 
