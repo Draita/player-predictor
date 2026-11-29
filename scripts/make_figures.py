@@ -1,10 +1,10 @@
-"""Build the paper's figures and animations from Benchmark2 output.
+"""Build the README figures and animations from Benchmark2 output.
 
 Usage (from the repository root, after running the benchmark):
-    python paper/make_figures.py
+    python scripts/make_figures.py
 
 Reads  build/<mode>/<observations>/benchmark.json (+ timeline.json)
-Writes paper/results/summary.json and paper/figures/*.png|*.gif
+Writes docs/results.json and docs/*.png|*.gif
 
 Recording file names are replaced by neutral ids (dev-A, holdout-B, ...), so the
 committed summary contains only aggregate metrics.
@@ -17,16 +17,15 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation, PillowWriter
 
-ROOT = Path(__file__).resolve().parent
-BUILD = ROOT.parent / "build"
-FIG = ROOT / "figures"
+ROOT = Path(__file__).resolve().parent.parent
+BUILD = ROOT / "build"
+FIG = ROOT / "docs"
 FIG.mkdir(parents=True, exist_ok=True)
-(ROOT / "results").mkdir(exist_ok=True)
 
 DATASETS = ["development/dense", "development/sparse", "holdout/dense", "holdout/sparse"]
 LABEL = {"development/dense": "Dev · dense", "development/sparse": "Dev · sparse",
          "holdout/dense": "Holdout · dense", "holdout/sparse": "Holdout · sparse"}
-# Arms compared in the paper, with plain names.
+# Models shown in the figures, with plain names.
 ARMS = {"ORIGINAL": "Rule/technique baseline", "BAYES": "Bayesian counts", "JAHMM": "HMM (Jahmm)",
         "MOA": "Hoeffding tree", "FULL": "Tree + HMM + Bayes", "WIDE": "ARF, 22 actions",
         "RARE": "ARF + rare bonus", "FAST": "ARF, fast splits", "PROTECTED": "PP2 (5-tree ARF)"}
@@ -94,7 +93,7 @@ def summarize():
                    "observeMeanMs": sum(s["observeMeanUs"] * s["observations"] for s in sessions) / obs / 1000,
                    "majorityAccuracy": 1 - arms["ORIGINAL"]["eventsActual"] / arms["ORIGINAL"]["forecasts"],
                    "arms": arms}
-    (ROOT / "results" / "summary.json").write_text(json.dumps(out, indent=2))
+    (FIG / "results.json").write_text(json.dumps(out, indent=2))
     return out
 
 
@@ -117,10 +116,10 @@ def fig_f1(summary):
         ax.set_yticks(range(len(order)), [ARMS[a] for a in order])
     axes[0].invert_yaxis()
     fig.supxlabel("F1 on next-second player actions (break / place / attack / use)", color=INK2, fontsize=10)
-    fig.suptitle("PP2 matches or beats every alternative on all four replays, and leads clearly on unseen holdout",
+    fig.suptitle("Next-second action F1 by model",
                  x=.01, ha="left", fontweight="bold")
     fig.tight_layout()
-    save(fig, "fig1_action_f1.png")
+    save(fig, "action_f1.png")
 
 
 OFFSETS = {"FAST": (8, 4), "WIDE": (-100, 4), "RARE": (8, -12), "PROTECTED": (-40, 10), "JAHMM": (-9, -8),
@@ -162,7 +161,7 @@ def fig_pr(summary):
     ax.set_xlim(0, .6); ax.set_ylim(0, 1)
     ax.set_xlabel("Recall (share of real actions caught)"); ax.set_ylabel("Precision (share of predictions right)")
     ax.set_title("Holdout · dense: precision vs recall, next second")
-    save(fig, "fig2_precision_recall.png")
+    save(fig, "precision_recall.png")
 
 
 COST_OFF = {"RARE": (6, -12), "WIDE": (-100, -14), "PROTECTED": (8, 2), "BAYES": (4, -13), "MOA": (6, -13),
@@ -181,7 +180,7 @@ def fig_cost(summary):
     ax.set_xticks(range(len(names)), [LABEL[d] for d in names], fontsize=9)
     ax.set_ylim(0, max(summary[d]["observeMeanMs"] for d in names) * 1.2)
     ax.set_ylabel("ms per observation"); ax.grid(axis="x", visible=False)
-    ax.set_title("Mean update time (benchmark build, all 20 arms)")
+    ax.set_title("Mean update time (benchmark running all 20 models)")
     ax = axes[1]
     s = summary.get("holdout/dense") or next(iter(summary.values()))
     for arm, name in ARMS.items():
@@ -200,7 +199,7 @@ def fig_cost(summary):
     ax.set_xlabel("Extra CPU over baseline (ms per observation)"); ax.set_ylabel("Next-second F1")
     ax.set_title("Holdout · dense: what each learner costs")
     fig.tight_layout()
-    save(fig, "fig3_cost.png")
+    save(fig, "cost.png")
 
 
 def fig_horizon(summary):
@@ -213,9 +212,9 @@ def fig_horizon(summary):
                 color=c, label=LABEL[ds], markeredgecolor=SURFACE, markeredgewidth=2)
         ax.plot(hs, [hz[h]["visitCeiling"] / hz[h]["visitIssued"] for h in hs], ls=":", lw=1.5, color=c)
     ax.set_ylim(0, 1); ax.set_xlabel("Forecast horizon (seconds)"); ax.set_ylabel("Share of visit forecasts")
-    ax.set_title("Where will the player be? Visit precision (solid) vs ceiling (dotted)")
+    ax.set_title("Place forecasts: share correct (dotted: best possible re-ranking)")
     ax.legend(loc="upper left", fontsize=8.5, ncol=2)
-    save(fig, "fig4_horizons.png")
+    save(fig, "place_forecasts.png")
 
 
 LEGACY = ["none", "action:attack", "action:break", "action:place", "action:use"]
@@ -327,10 +326,10 @@ def fig_persistence(results):
     ax.set_xticks(range(len(kinds)), [f"Burst {k}\n({res['bursts'][k]['seconds']} s)" for k in kinds], fontsize=9)
     ax.set_ylim(0, 1.12); ax.grid(axis="x", visible=False); ax.legend(loc="upper right", fontsize=7.5)
     ax.set_title("Dev · dense: share right, by situation", fontsize=11)
-    fig.suptitle("Persistence baseline, where it applies (dense observations)", x=.01, ha="left",
+    fig.suptitle("PP2 vs repeating the last second (every second observed)", x=.01, ha="left",
                  fontweight="bold")
     fig.tight_layout()
-    save(fig, "fig6_persistence.png")
+    save(fig, "persistence.png")
 
 
 def act_prob(row, arm):
@@ -356,7 +355,7 @@ def fig_learning(rows):
     ax.set_xlabel("Minutes of play seen (model starts empty)"); ax.set_ylabel("Cumulative next-second F1")
     ax.set_ylim(0, .8); ax.legend(loc="upper right", fontsize=8.5, ncol=2)
     ax.set_title("Online learning from a cold start (one uninterrupted segment)")
-    save(fig, "fig5_learning_curve.png")
+    save(fig, "learning_curve.png")
 
 
 def anim_learning(rows):
@@ -374,7 +373,7 @@ def anim_learning(rows):
         for arm, (m, s) in curves.items():
             lines[arm].set_data(m[:k], s[:k])
         return list(lines.values())
-    FuncAnimation(fig, draw, frames=steps, blit=True).save(FIG / "anim_learning.gif", writer=PillowWriter(fps=15))
+    FuncAnimation(fig, draw, frames=steps, blit=True).save(FIG / "learning.gif", writer=PillowWriter(fps=15))
     plt.close(fig)
 
 
@@ -421,7 +420,7 @@ def anim_forecast(rows, h30):
     visit_ticks = sorted(visits)
     visits = {t: visits[t] for t in visit_ticks}
     FuncAnimation(fig, draw, frames=len(window), blit=False).save(
-        FIG / "anim_forecast.gif", writer=PillowWriter(fps=10), dpi=80)
+        FIG / "replay.gif", writer=PillowWriter(fps=10), dpi=80)
     plt.close(fig)
 
 
@@ -434,7 +433,7 @@ if __name__ == "__main__":
     if pers:
         for ds, r in pers.items():
             summary[ds]["persistence"] = r
-        (ROOT / "results" / "summary.json").write_text(json.dumps(summary, indent=2))
+        (FIG / "results.json").write_text(json.dumps(summary, indent=2))
         fig_persistence(pers)
     tl = timelines("development/dense")
     if tl:
