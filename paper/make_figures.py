@@ -1,10 +1,10 @@
 """Build the paper's figures and animations from Benchmark2 output.
 
 Usage (from the repository root, after running the benchmark):
-    python player-predictor-2/paper/make_figures.py
+    python paper/make_figures.py
 
-Reads  player-predictor-2/build/<mode>/<observations>/benchmark.json (+ timeline.json)
-Writes player-predictor-2/paper/results/summary.json and paper/figures/*.png|*.gif
+Reads  build/<mode>/<observations>/benchmark.json (+ timeline.json)
+Writes paper/results/summary.json and paper/figures/*.png|*.gif
 
 Recording file names are replaced by neutral ids (dev-A, holdout-B, ...), so the
 committed summary contains only aggregate metrics.
@@ -392,6 +392,8 @@ def anim_forecast(rows, h30):
 
 
 if __name__ == "__main__":
+    if not any((BUILD / ds / "benchmark.json").exists() for ds in DATASETS):
+        raise SystemExit("No benchmark output under build/. Run ./run.ps1 first (see README, Reproduce).")
     summary = summarize()
     fig_f1(summary); fig_pr(summary); fig_cost(summary); fig_horizon(summary)
     pers = {ds: r for ds in ["development/dense", "holdout/dense"] if (r := persistence(ds))}

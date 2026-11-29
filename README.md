@@ -222,12 +222,15 @@ Requires JDK 21+ and Python 3 with `matplotlib`. Recordings are personal gamepla
 repository. The aggregated results used for every figure are in [`paper/results/summary.json`](paper/results/summary.json).
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File player-predictor-2/run.ps1 -Smoke               # fixture test
-powershell -NoProfile -ExecutionPolicy Bypass -File player-predictor-2/run.ps1                      # dev · dense
-powershell -NoProfile -ExecutionPolicy Bypass -File player-predictor-2/run.ps1 -Observations sparse # dev · sparse
-powershell -NoProfile -ExecutionPolicy Bypass -File player-predictor-2/run.ps1 -Mode holdout -Recordings a.jsonl,b.jsonl
-python player-predictor-2/paper/make_figures.py
+./run.ps1 -Smoke                                    # compile + flood-fill fixture test, no data needed
+./run.ps1                                           # dev · dense  (recordings in data/recordings)
+./run.ps1 -Observations sparse                      # dev · sparse
+./run.ps1 -Mode holdout -Recordings a.jsonl,b.jsonl # holdout; refused if a file matches a dev recording
+python paper/make_figures.py                        # figures, GIFs and paper/results/summary.json
 ```
+
+Recorder `.jsonl` files go in `data/recordings/` (gitignored), or point `-RecordingDir` / `PP2_RECORDINGS`
+elsewhere. If script execution is blocked, prefix each call with `powershell -ExecutionPolicy Bypass -File`.
 
 The runner fetches pinned JGOAP (MIT), Jahmm (BSD-3-Clause), MOA (GPL-3.0) and Gson (Apache-2.0). Each run
 writes `build/<mode>/<observations>/{benchmark.json, timeline.json, dashboard.html}`. The dashboard is an

@@ -1,7 +1,11 @@
 [CmdletBinding()]
 param([string[]] $Recordings, [ValidateSet('development','holdout')] [string] $Mode = 'development',
-      [ValidateSet('dense','sparse')] [string] $Observations = 'dense', [switch] $Smoke)
+      [ValidateSet('dense','sparse')] [string] $Observations = 'dense', [switch] $Smoke,
+      [string] $RecordingDir = $env:PP2_RECORDINGS)
 $ErrorActionPreference = 'Stop'
+if (!$RecordingDir) { $RecordingDir = Join-Path $PSScriptRoot 'data/recordings' }
+# powershell -File passes "a.jsonl,b.jsonl" as one string; accept both forms.
+$Recordings = @($Recordings | Where-Object { $_ } | ForEach-Object { $_ -split ',' })
 $project = $PSScriptRoot
 $out = Join-Path $project 'build'
 $classes = Join-Path $out 'classes'
@@ -50,16 +54,16 @@ if ($Smoke) {
 }
 if (!$Recordings) {
     if ($Mode -eq 'holdout') { throw 'Pass fresh recordings explicitly with -Recordings.' }
-    $recordingDir = Join-Path $project '../last-native/data/recordings'
-    $Recordings = @(Get-ChildItem $recordingDir -Filter 'session-20261126-20*.jsonl' | Where-Object {
+    if (!(Test-Path $RecordingDir)) { throw "No recordings in $RecordingDir. Pass -Recordings or -RecordingDir." }
+    $Recordings = @(Get-ChildItem $RecordingDir -Filter 'session-20261126-20*.jsonl' | Where-Object {
         $_.Name -like 'session-20261126-203916-*' -or $_.Name -like 'session-20261126-204732-*'
     } | ForEach-Object FullName)
     if ($Recordings.Count -ne 2) { throw 'Expected both existing recordings or pass -Recordings explicitly.' }
 }
 $Recordings = @($Recordings | ForEach-Object { (Resolve-Path -LiteralPath $_).Path })
 $report = Join-Path $out "$Mode/$Observations"
-if ($Mode -eq 'holdout') {
-    $development = Get-ChildItem (Join-Path $project '../last-native/data/recordings') -Filter 'session-20261126-20*.jsonl'
+if ($Mode -eq 'holdout' -and (Test-Path $RecordingDir)) {
+    $development = Get-ChildItem $RecordingDir -Filter 'session-20261126-20*.jsonl'
     $hashes = @($development | ForEach-Object { (Get-FileHash -LiteralPath $_.FullName).Hash })
     foreach ($recording in $Recordings) {
         if ((Get-FileHash -LiteralPath $recording).Hash -in $hashes) { throw "Development recording in holdout: $recording" }
