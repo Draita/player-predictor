@@ -215,6 +215,22 @@ ones.
 - [ ] Run it inside a live game and measure latency.
 - [ ] Package it as a Gradle/Maven library.
 
+## Download
+
+Get the jar from the [latest release](https://github.com/Draita/player-predictor/releases/latest):
+[`player-predictor-2.0.0.jar`](https://github.com/Draita/player-predictor/releases/latest/download/player-predictor-2.0.0.jar)
+(Java 21+). It contains the predictor with JGOAP and Jahmm built in. Put these two next to it on the
+classpath:
+
+- [MOA 2019.05.0](https://repo.maven.apache.org/maven2/nz/ac/waikato/cms/moa/moa/2019.05.0/moa-2019.05.0.jar) (GPL-3.0)
+- [Gson 2.11.0](https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.11.0/gson-2.11.0.jar) (Apache-2.0)
+
+```powershell
+java -cp "player-predictor-2.0.0.jar;moa-2019.05.0.jar;gson-2.11.0.jar" playerpredictor2.SpaceSmoke
+```
+
+That runs a quick self-test. To build the jar yourself, run `./run.ps1 -Jar`.
+
 ## Running it
 
 Needs JDK 21+ and Python 3 with `matplotlib`. The recordings are personal gameplay data, so they aren't in
@@ -222,6 +238,7 @@ this repository. The numbers behind the figures are in [`docs/results.json`](doc
 
 ```powershell
 ./run.ps1 -Smoke                                    # compile + flood-fill test, no data needed
+./run.ps1 -Jar                                      # build/player-predictor-2.0.0.jar
 ./run.ps1                                           # development data, every second observed
 ./run.ps1 -Observations sparse                      # development data, sparse
 ./run.ps1 -Mode holdout -Recordings a.jsonl,b.jsonl # holdout; refused if a file matches a dev recording

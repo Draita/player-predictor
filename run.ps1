@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param([string[]] $Recordings, [ValidateSet('development','holdout')] [string] $Mode = 'development',
-      [ValidateSet('dense','sparse')] [string] $Observations = 'dense', [switch] $Smoke,
+      [ValidateSet('dense','sparse')] [string] $Observations = 'dense', [switch] $Smoke, [switch] $Jar,
       [string] $RecordingDir = $env:PP2_RECORDINGS,
       [string] $Label,  # output folder name under build/, defaults to the mode
       [switch] $Continuous,  # experiment: keep one predictor across map changes
@@ -51,6 +51,20 @@ $sources.FullName | ForEach-Object { '"' + $_.Replace('\', '/') + '"' } | Set-Co
 $javac = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin/javac.exe' } else { 'javac' }
 $java = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin/java.exe' } else { 'java' }
 Invoke-Checked $javac @('--release', '21', '-encoding', 'UTF-8', '-cp', $cp, '-d', $classes, "@$argsFile")
+if ($Jar) {  # library jar: PP2 + bundled JGOAP (MIT) and Jahmm (BSD-3); MOA and Gson stay separate
+    $version = '2.0.0'
+    $licenses = Join-Path $classes 'META-INF/licenses'
+    New-Item -ItemType Directory -Force $licenses | Out-Null
+    Copy-Item (Join-Path $project 'LICENSE') (Join-Path $licenses 'player-predictor.txt')
+    Copy-Item (Join-Path $out 'jgoap/LICENSE') (Join-Path $licenses 'jgoap.txt')
+    Copy-Item (Join-Path $out 'jahmm/LICENSE') (Join-Path $licenses 'jahmm.txt')
+    $jarTool = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin/jar.exe' } else { 'jar' }
+    $file = Join-Path $out "player-predictor-$version.jar"
+    Remove-Item $file -ErrorAction SilentlyContinue
+    Invoke-Checked $jarTool @('--create', '--file', $file, '-C', $classes, '.')
+    Write-Output $file
+    return
+}
 if ($Smoke) {
     Invoke-Checked $java @('-cp', $cp, 'playerpredictor2.SpaceSmoke')
     return
