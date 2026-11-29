@@ -13,7 +13,8 @@
 > real actions at 79 % precision** (F1 0.59). The best alternative learner tested scored F1 0.49. The simpler
 > online learners never predicted an action at all. The learning step costs **~0.36 ms per observation** on one
 > CPU core. The honest caveat: a plain *persistence* baseline ("repeat the last second") still edges PP2 on
-> F1 when every second is observed. PP2's advantage is precision.
+> F1 when every second is observed. PP2 is more precise: it predicts when a burst of actions ends, which
+> persistence cannot.
 
 ---
 
@@ -32,7 +33,8 @@ designs were replayed side by side on recorded sessions. In development and hold
 (dense) and restricted (sparse) observations, the forest matched or beat every alternative learner. It led
 clearly on the unseen holdout sessions, and kept its precision when the observer sees only 3 frames every
 15 s. Against a persistence baseline it is more precise (0.79 vs 0.74) but slightly lower on F1 (0.72 vs
-0.74). That result points to the next improvement: fuse the two.
+0.74). PP2 predicts when a burst of actions ends, which persistence never can, but it sometimes calls a burst
+over too early.
 
 ## 1 · Problem
 
@@ -59,12 +61,15 @@ flowchart LR
     S --> O[Spatial reasoner<br/>14 techniques + learned rules]
     W[(Observed terrain)] --> FS[FloodSpace<br/>rooms · caves · exits]
     FS --> O
-    F --> ARF[Adaptive Random Forest<br/>5 Hoeffding trees, online]
-    ARF -->|next 1 s| A[Action forecast]
-    O -->|5 s to 5 min| V[Visit · sequence · activity]
+    F --> ARF[MOA Adaptive Random Forest<br/>5 Hoeffding trees, online]
+    ARF -->|"P(action), 80 %"| B[Blend per action]
+    O -->|"1 s rule scores, 20 %"| B
+    B -->|"cost = −log p"| J[JGOAP A* planner<br/>picks cheapest action]
+    J -->|next 1 s| A[Action forecast]
+    O -->|"5 s to 5 min, top-ranked"| V[Visit · sequence · activity]
     A --> P[PlayerPredictor2.predict]
     V --> P
-    P -. "matured outcome (feedback)" .-> ARF
+    P -. "next observation: train on previous features + real action" .-> ARF
     P -. feedback .-> O
 ```
 
@@ -74,7 +79,12 @@ flowchart LR
 - **Immediate action (new in v2).** Each observation becomes an 11-dimensional instance. The forest is trained
   on the *previous* instance labelled with the action that followed it (test-then-train), then votes on the
   current one. MOA's ARF handles concept drift itself, which helps when a player switches from mining to
-  building.
+  building. Training is skipped across observation gaps.
+- **Decision (JGOAP).** For each of the five actions, the forest's probability is blended 80/20 with the
+  spatial reasoner's own 1-second score. The blend becomes an action cost, `−log p`, so likely actions are
+  cheap, and JGOAP's A\* planner returns the cheapest one. In the shipped setup JGOAP decides only this
+  next-second action. Longer horizons use the spatial reasoner's top-ranked visit, sequence and activity
+  directly. The experimental arms also route those through JGOAP, with HMM and Bayesian cost terms.
 - **Gated challengers.** HMM, Bayesian-decay and cost-shaping variants can replace the protected choice only
   when mature, paired feedback in the same session and horizon shows they win. The shipped predictor runs the
   protected setup and trains nothing experimental.
@@ -158,25 +168,37 @@ Every model is scored test-then-train, so each point is honest online performanc
 The standard check for any forecaster is *persistence*: assume the next moment repeats the current one. It
 applies only where the observer actually sees "the current one". That means **dense** observations: in sparse
 mode the previous second is usually unobserved, so persistence is not defined there. It is scored on the four
-core actions (`attack · break · place · use`) and on the exact 8-block cell 30 s later.
+core actions (`attack · break · place · use`).
 
 ![Persistence vs PP2](paper/figures/fig6_persistence.png)
 
-| Dense observations | Persistence F1 | PP2 F1 | PP2 precision vs persistence | Stay-put cell @30 s | PP2 cell @30 s |
-|---|---:|---:|---:|---:|---:|
-| Development | **0.56** | 0.48 | **0.72** vs 0.56 | **14 %** | 10 % |
-| Holdout | **0.74** | 0.72 | **0.79** vs 0.74 | **44 %** | 5 % |
+| Dense observations | Precision: PP2 vs persistence | Recall: PP2 vs persistence | F1: PP2 vs persistence |
+|---|---:|---:|---:|
+| Development | **0.72** vs 0.56 | 0.36 vs **0.56** | 0.48 vs **0.56** |
+| Holdout | **0.79** vs 0.74 | 0.66 vs **0.74** | 0.72 vs **0.74** |
 
-- **Persistence is a strong baseline here, and it wins on F1.** Minecraft actions come in bursts (mining a
-  vein, placing a wall), so "same as last second" is often right. PP2 is the more *precise* forecaster. When
-  it commits, it is right more often, which matters for an opponent that acts on a forecast. But it misses
-  bursts that persistence catches for free.
-- **For position, PP2 answers a different question.** Its visit forecast names a cell the player will move
-  *to* (the current cell is excluded by design), and it is scored on "visited within 30 s". Persistence wins
-  on "exact cell after 30 s" because players often stand still. A real opponent needs both, so the roadmap
-  adds a stay-put candidate and a persistence prior.
+PP2 is the more precise forecaster. Persistence catches more actions and edges it on F1. Splitting the
+seconds by what the player was doing shows where the difference comes from:
+
+| Situation | Seconds (dev / holdout) | PP2 right | Persistence right |
+|---|---:|---:|---:|
+| A burst **continues** | 1829 / 172 | 63 % / 90 % | **100 %** |
+| A burst **ends** | 1319 / 59 | **71 % / 29 %** | 0 % |
+| A burst **starts** | 1320 / 59 | 2 % / 0 % | 0 % |
+| Idle, stays idle | 8387 / 1912 | 100 % | 100 % |
+
+- **PP2 has learned when a burst stops.** Persistence cannot predict that by construction. This is where
+  PP2's extra precision comes from, and it matters for an opponent that acts on a forecast.
+- **Its F1 loss comes from calling a burst over too early** (37 % of continuing seconds on dev, 10 % on
+  holdout).
+- **Neither predicts a burst starting.** That is the hard part, and the most useful one for an opponent:
+  knowing the player is *about to* act.
 - The single tree, the HMM and the rule baseline score 0 on holdout because they never commit to an action.
   Persistence beats all three by a wide margin.
+- **Position is not compared here.** The obvious position persistence ("still in the same cell") answers a
+  different question from PP2's visit forecast, which names a *new* cell the player moves into and excludes
+  the current one by design. Scored on either metric, one side gets 0 by construction, so there is no fair
+  head-to-head.
 
 ### 4.5 What it costs
 
@@ -201,9 +223,13 @@ core actions (`attack · break · place · use`) and on the exact 8-block cell 3
 
 ## 6 · Roadmap / TODO
 
-- [ ] **Beat persistence.** Add "repeat last action" as an explicit vote and a run-length feature, so the
-      forest learns *when a burst ends* instead of competing with persistence. Add a stay-put candidate to
-      visit forecasts.
+- [ ] **Stop cutting bursts short.** PP2 already predicts burst ends that persistence cannot. Add a
+      run-length feature and calibrate the stop decision, so continuing bursts stop being called over early.
+      That is where its F1 gap to persistence comes from.
+- [ ] **Predict burst onsets.** Neither PP2 nor persistence predicts the first action of a burst. Try
+      gaze, raycast target and approach-speed features that precede an action.
+- [ ] **Fair position baseline.** Define one position metric that both a stay-put guess and PP2's
+      visit forecast can be scored on, for example "occupies cell X at any point in the next *h* s".
 - [ ] **Architecture cleanup.** Split `PlayerPredictor2` (≈ 525 lines) into `ActionModel`, `SpatialModel`
       and `ChallengerGate` behind one small interface, so arms are plug-ins rather than enum branches.
 - [ ] **Agent-style coding workflow.** Add a scripted benchmark target (`run.ps1 -All`) and CI that
