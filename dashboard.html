@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Player Predictor 2</title>
+<style>
+  :root { color-scheme: dark; font: 16px system-ui; background: #101718; color: #e9f4ef }
+  body { max-width: 78rem; margin: auto; padding: 2rem 1rem }
+  h1 { margin-bottom: .35rem } p { color: #bed1ca } h2 { margin-top: 2rem }
+  select { max-width: 95%; margin: .25rem .8rem .25rem .3rem; padding: .45rem; font: inherit }
+  .scroll { overflow: auto; border: 1px solid #38504a; border-radius: .5rem }
+  table { border-collapse: collapse; width: 100%; white-space: nowrap }
+  td, th { padding: .6rem; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid #38504a }
+  td:first-child, th:first-child { text-align: left } th { background: #243832; color: #b7edd8 }
+  tbody tr:hover { background: #20342e } .help { max-width: 60rem; line-height: 1.5 }
+  details { margin-top: .55rem } pre { padding: 1rem; background: #182422; overflow: auto }
+  svg { display:block; width:100%; min-width:32rem; height:18rem }
+  svg text { fill:#bed1ca; font:14px system-ui }
+</style>
+<h1>Player Predictor 2</h1>
+<p id="mode">Cold chronological gameplay replay</p>
+<label>Recording <select id="session"></select></label>
+<label>Horizon <select id="horizon"></select></label>
+<p id="runtime" aria-live="polite"></p>
+<section id="results" class="scroll" aria-label="Benchmark results"></section>
+<p class="help" id="definitions"></p>
+<h2>Forecast examples</h2>
+<div id="examples"></div>
+<script>
+const report = /*BENCHMARK*/null;
+const session = document.querySelector('#session');
+const horizon = document.querySelector('#horizon');
+const names = {ORIGINAL:'Existing predictor', JGOAP:'JGOAP', MOA:'JGOAP + MOA',
+  JAHMM:'JGOAP + Jahmm (3)', BAYES:'JGOAP + Bayes (5 min)', FULL:'Prior full stack', ARF:'JGOAP + ARF (5 trees)',
+  HMM2:'JGOAP + Jahmm (2)', HMM4:'JGOAP + Jahmm (4)', COST_LIGHT:'Half costs', COST_STRONG:'Double costs',
+  DECAY2:'JGOAP + Bayes (2 min)', DECAY10:'JGOAP + Bayes (10 min)', PROTECTED:'ARF actions + original plans',
+  WIDE:'Wide', RARE:'Rare', FAST:'Fast', ACTIVITY_HMM:'Activity HMM', VISIT_BAYES:'Visit Bayes', LONG_COST:'Long costs'};
+const pct = (hits,n) => n ? `${(100*hits/n).toFixed(1)}% (${hits}/${n})` : '—';
+const micros = (ns,n) => n ? (ns/1000/n).toFixed(1)+' µs' : '—';
+const cell = p => p ? [p.x,p.y,p.z].join(', ') : '—';
+for (const key in report.sessions) session.add(new Option(key, key));
+for (const h of [1,5,15,30,60,120,300]) horizon.add(new Option(h+' s',h));
+function render() {
+  const s = report.sessions[session.value], h = horizon.value;
+  const cpu = s.cpuMs || {};
+  document.querySelector('#mode').textContent =
+    ({holdout:'Fresh holdout', development:'Development', diagnostic:'Prior recording audit'}[report.mode] || 'Benchmark')
+    + ' · Cold gameplay replay';
+  const observationMode = typeof report.observations === 'string' ? ` · ${report.observations} observations` : '';
+  document.querySelector('#runtime').textContent = `Java ${report.java} · ${s.segments} cold segments · ${s.observations.toLocaleString()} observations${observationMode}`;
+  const action = h === '1';
+  const headers = action ? ['Action accuracy','Event precision','Event recall'] :
+    ['Visit hits','Endpoint hits','Visit coverage','Visit ceiling','Sequence hits','Sequence coverage','Sequence wins / losses',
+     'Activity hits','Activity coverage','Activity wins / losses','Visit challenger wins / losses','Activity challenger wins / losses'];
+  const table = document.createElement('table');
+  const head = table.createTHead().insertRow();
+  for (const label of ['Arm','Forecasts',...headers,'Mean inference','Horizon CPU','Session CPU']) {
+    const th = document.createElement('th');
+    th.scope = 'col';
+    th.textContent = label;
+    head.append(th);
+  }
+  const body = table.createTBody();
+  for (const [arm,m] of Object.entries(s.scores[h])) {
+    const values = action ? [
+      pct(m.actionHits,m.n), pct(m.actionTruePositive,m.actionGuess), pct(m.actionTruePositive,m.actionActual)
+    ] : [
+      pct(m.visitHits,m.n), pct(m.endpointHits,m.n), pct(m.visitIssued,m.n), pct(m.ceiling,m.n),
+      pct(m.sequenceHits,m.n), pct(m.sequenceIssued,m.n), `${m.sequenceWins ?? 0} / ${m.sequenceLosses ?? 0}`,
+      pct(m.activityHits,m.n), pct(m.activityIssued,m.n), `${m.activityWins ?? 0} / ${m.activityLosses ?? 0}`,
+      m.visitChallengeWins == null ? '—' : `${m.visitChallengeWins} / ${m.visitChallengeLosses}`,
+      m.activityChallengeWins == null ? '—' : `${m.activityChallengeWins} / ${m.activityChallengeLosses}`
+    ];
+    const row = body.insertRow();
+    const ms = n => n == null ? '—' : n.toFixed(1)+' ms';
+    for (const value of [names[arm]||arm,m.n,...values,micros(m.inferenceNs,m.n),ms(m.cpuUs == null ? null : m.cpuUs/1000),ms(cpu[arm])])
+      row.insertCell().textContent = value;
+  }
+  let actionWrap;
+  if (action) {
+    actionWrap = document.createElement('div');
+    const title = document.createElement('h2');
+    title.textContent = 'Per-action metrics';
+    actionWrap.append(title);
+    const label = document.createElement('label'), select = document.createElement('select');
+    label.append('Compare with protected ', select);
+    for (const key of Object.keys(s.scores[h]).filter(key => key !== 'PROTECTED')) select.add(new Option(names[key] || key, key));
+    select.value = 'WIDE';
+    actionWrap.append(label);
+    const at = document.createElement('table'), ah = at.createTHead().insertRow();
+    for (const label of ['Arm','Action','Actual','Issued','Hits','Precision','Recall','Average precision','Brier','ECE']) {
+      const th = document.createElement('th'); th.scope = 'col'; th.textContent = label; ah.append(th);
+    }
+    const ab = at.createTBody();
+    const drawActions = () => {
+      ab.replaceChildren();
+      for (const arm of ['PROTECTED', select.value]) for (const [actionName, metric] of Object.entries(s.scores[h][arm]?.perAction || {})) {
+        const row = ab.insertRow();
+        for (const value of [names[arm] || arm, actionName, metric.actual, metric.issued, metric.hits,
+          ...['precision','recall','averagePrecision','brier','ece'].map(key => metric[key] == null ? '—' : metric[key].toFixed(4))])
+          row.insertCell().textContent = value == null ? '—' : value;
+      }
+    };
+    select.addEventListener('change', drawActions);
+    drawActions();
+    if (ab.rows.length) actionWrap.append(at); else actionWrap.hidden = true;
+  }
+  const metricWrap = document.createElement('div'), metricTitle = document.createElement('h2');
+  metricTitle.textContent = 'Probability metrics'; metricWrap.append(metricTitle);
+  const mt = document.createElement('table'), mh = mt.createTHead().insertRow();
+  for (const x of ['Arm','Target','Precision','Recall','Average precision','Brier','ECE','Positives']) { const th=document.createElement('th'); th.textContent=x; mh.append(th); }
+  const mb=mt.createTBody();
+  for (const [arm,m] of Object.entries(s.scores[h])) for (const [target,v] of Object.entries(m.metrics||{})) if (v) {
+    const r=mb.insertRow();
+    for (const x of [names[arm]||arm,target,...['precision','recall','averagePrecision','brier','ece','positives'].map(k=>v[k] == null ? '—' : typeof v[k]==='number' && k!=='positives' ? v[k].toFixed(4) : v[k])]) r.insertCell().textContent=x;
+  }
+  if (!mb.rows.length) metricWrap.hidden=true; else metricWrap.append(mt);
+  document.querySelector('#results').replaceChildren(table,...(action ? [actionWrap] : []),metricWrap,learning(s.scores[h],action));
+  document.querySelector('#definitions').textContent = action ?
+    'First supported event in the next second. The protected ARF still predicts attack, break, place and use. Expanded arms also predict the other supported event families. Average precision is macro by event. Brier and ECE use the probability of any named event.' :
+    'A visit is entry into the predicted away cell before expiry. Sequence hits require the listed actions in order. Activities require the learned effect after those actions. Wins and losses are paired against the existing predictor. Recall and average precision use achievable matches. Brier and ECE use issued confidence.';
+  const cards = s.examples.filter(e => e.seconds === +h && e.endpoint).map(e => {
+    const details = document.createElement('details'), title = document.createElement('summary');
+    title.textContent = action ? `Tick ${e.tick} · ${e.forecast.action} · observed ${e.actualAction}` :
+      `Tick ${e.tick} · visit ${cell(e.forecast.visit?.destination)} · endpoint ${cell(e.endpoint)}`;
+    const data = document.createElement('pre');
+    data.textContent = JSON.stringify(e,null,2);
+    details.append(title,data);
+    return details;
+  });
+  document.querySelector('#examples').replaceChildren(...cards);
+}
+function learning(scores, action) {
+  const section = document.createElement('section');
+  section.innerHTML = '<h2>Learning curves</h2><label>Compare arm <select></select></label><label>Target <select></select></label>';
+  const [arm,target] = section.querySelectorAll('select');
+  for (const key of Object.keys(scores).filter(k=>k!=='ORIGINAL')) arm.add(new Option(names[key]||key,key));
+  arm.value = scores.PROTECTED ? 'PROTECTED' : 'FULL';
+  for (const [label,key] of action ? [['Action accuracy','hits']] :
+    [['Visit hits','visitHits'],['Sequence hits','sequenceHits'],['Activity hits','activityHits']]) target.add(new Option(label,key));
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 800 300'); svg.setAttribute('role','img');
+  svg.setAttribute('aria-label','Cumulative hit rate by elapsed minutes');
+  section.append(svg);
+  const draw = () => {
+    svg.replaceChildren();
+    const add = (tag,attrs,text='') => {
+      const node=document.createElementNS(ns,tag);
+      for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+      node.textContent=text; svg.append(node);
+      return node;
+    };
+    const x = min => 55+720*min/40, y = rate => 255-220*rate;
+    for (const rate of [0,.25,.5,.75,1]) {
+      add('line',{x1:55,x2:775,y1:y(rate),y2:y(rate),stroke:'#38504a'});
+      add('text',{x:8,y:y(rate)+5},100*rate+'%');
+    }
+    for (const min of [1,5,10,20,40]) add('text',{x:x(min),y:280,'text-anchor':'middle'},min+'m');
+    for (const [key,color,labelX] of [['ORIGINAL','#b7edd8',55],[arm.value,'#f6c85f',240]]) {
+      const points=(scores[key]?.curve||[]).filter(p=>p.n);
+      add('text',{x:labelX,y:20,style:`fill:${color}`},names[key]||key);
+      add('polyline',{fill:'none',stroke:color,'stroke-width':2.5,
+        points:points.map(p=>`${x(p.minutes)},${y(p[target.value]/p.n)}`).join(' ')});
+      for (const p of points) {
+        const point=add('circle',{cx:x(p.minutes),cy:y(p[target.value]/p.n),r:4,fill:color});
+        const tip=document.createElementNS(ns,'title');
+        tip.textContent=`${p.minutes}m · ${pct(p[target.value],p.n)}`; point.append(tip);
+      }
+    }
+  };
+  arm.addEventListener('change',draw); target.addEventListener('change',draw); draw();
+  return section;
+}
+session.addEventListener('change',render);
+horizon.addEventListener('change',render);
+render();
+</script>
+</html>

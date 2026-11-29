@@ -1,0 +1,71 @@
+[CmdletBinding()]
+param([string[]] $Recordings, [ValidateSet('development','holdout')] [string] $Mode = 'development',
+      [ValidateSet('dense','sparse')] [string] $Observations = 'dense', [switch] $Smoke)
+$ErrorActionPreference = 'Stop'
+$project = $PSScriptRoot
+$out = Join-Path $project 'build'
+$classes = Join-Path $out 'classes'
+New-Item -ItemType Directory -Force $classes | Out-Null
+
+function Invoke-Checked([string] $program, [string[]] $arguments) {
+    & $program @arguments
+    if ($LASTEXITCODE -ne 0) { throw "$program exited $LASTEXITCODE" }
+}
+
+function Source([string] $owner, [string] $name, [string] $revision) {
+    $path = Join-Path $out $name
+    if (!(Test-Path (Join-Path $path '.git'))) {
+        Invoke-Checked git @('clone', '--quiet', "https://github.com/$owner/$name.git", $path)
+    }
+    if ((git -C $path rev-parse HEAD) -ne $revision) {
+        Invoke-Checked git @('-C', $path, 'checkout', '--quiet', '--detach', $revision)
+    }
+    Get-ChildItem (Join-Path $path 'src/main/java') -Recurse -Filter '*.java'
+}
+
+function MavenJar([string] $artifact) {
+    $path = Join-Path $out ($artifact.Split('/')[-1])
+    if (!(Test-Path $path)) {
+        $partial = "$path.partial"
+        Invoke-WebRequest -Uri "https://repo.maven.apache.org/maven2/$artifact" -OutFile $partial
+        Move-Item -LiteralPath $partial -Destination $path -Force
+    }
+    $path
+}
+
+$jgoap = Source fdefelici jgoap 1e9fec3591216130520766948d16e3c5a8430d0d
+$jahmm = Source jhauffa jahmm ddbef896810f3f922bc9706a6b62d724710fd00b
+$moa = MavenJar 'nz/ac/waikato/cms/moa/moa/2019.05.0/moa-2019.05.0.jar'
+$gson = MavenJar 'com/google/code/gson/gson/2.11.0/gson-2.11.0.jar'
+$cp = @($classes, $gson, $moa) -join [IO.Path]::PathSeparator
+$sources = @($jgoap) + @($jahmm) + @(Get-ChildItem (Join-Path $project 'src') -Recurse -Filter '*.java')
+$argsFile = Join-Path $out 'javac.args'
+$sources.FullName | ForEach-Object { '"' + $_.Replace('\', '/') + '"' } | Set-Content -Encoding ASCII $argsFile
+$javac = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin/javac.exe' } else { 'javac' }
+$java = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin/java.exe' } else { 'java' }
+Invoke-Checked $javac @('--release', '21', '-encoding', 'UTF-8', '-cp', $cp, '-d', $classes, "@$argsFile")
+if ($Smoke) {
+    Invoke-Checked $java @('-cp', $cp, 'playerpredictor2.SpaceSmoke')
+    return
+}
+if (!$Recordings) {
+    if ($Mode -eq 'holdout') { throw 'Pass fresh recordings explicitly with -Recordings.' }
+    $recordingDir = Join-Path $project '../last-native/data/recordings'
+    $Recordings = @(Get-ChildItem $recordingDir -Filter 'session-20261126-20*.jsonl' | Where-Object {
+        $_.Name -like 'session-20261126-203916-*' -or $_.Name -like 'session-20261126-204732-*'
+    } | ForEach-Object FullName)
+    if ($Recordings.Count -ne 2) { throw 'Expected both existing recordings or pass -Recordings explicitly.' }
+}
+$Recordings = @($Recordings | ForEach-Object { (Resolve-Path -LiteralPath $_).Path })
+$report = Join-Path $out "$Mode/$Observations"
+if ($Mode -eq 'holdout') {
+    $development = Get-ChildItem (Join-Path $project '../last-native/data/recordings') -Filter 'session-20261126-20*.jsonl'
+    $hashes = @($development | ForEach-Object { (Get-FileHash -LiteralPath $_.FullName).Hash })
+    foreach ($recording in $Recordings) {
+        if ((Get-FileHash -LiteralPath $recording).Hash -in $hashes) { throw "Development recording in holdout: $recording" }
+    }
+}
+New-Item -ItemType Directory -Force $report | Out-Null
+Invoke-Checked $java (@('-Xmx768m', '-cp', $cp, 'playerpredictor2.Benchmark2', $report,
+    (Join-Path $PSScriptRoot 'dashboard.html'), $Mode, $Observations) + $Recordings)
+Write-Output (Join-Path $report 'dashboard.html')
