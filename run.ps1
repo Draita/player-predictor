@@ -1,7 +1,10 @@
 [CmdletBinding()]
 param([string[]] $Recordings, [ValidateSet('development','holdout')] [string] $Mode = 'development',
       [ValidateSet('dense','sparse')] [string] $Observations = 'dense', [switch] $Smoke,
-      [string] $RecordingDir = $env:PP2_RECORDINGS)
+      [string] $RecordingDir = $env:PP2_RECORDINGS,
+      [string] $Label,  # output folder name under build/, defaults to the mode
+      [switch] $Continuous,  # experiment: keep one predictor across dimension changes
+      [string] $Pretrain)    # experiment: train on this recording first (unscored); implies -Continuous
 $ErrorActionPreference = 'Stop'
 if (!$RecordingDir) { $RecordingDir = Join-Path $PSScriptRoot 'data/recordings' }
 # powershell -File passes "a.jsonl,b.jsonl" as one string; accept both forms.
@@ -61,7 +64,7 @@ if (!$Recordings) {
     if ($Recordings.Count -ne 2) { throw 'Expected both existing recordings or pass -Recordings explicitly.' }
 }
 $Recordings = @($Recordings | ForEach-Object { (Resolve-Path -LiteralPath $_).Path })
-$report = Join-Path $out "$Mode/$Observations"
+$report = Join-Path $out "$(if ($Label) { $Label } else { $Mode })/$Observations"
 if ($Mode -eq 'holdout' -and (Test-Path $RecordingDir)) {
     $development = Get-ChildItem $RecordingDir -Filter 'session-20261126-20*.jsonl'
     $hashes = @($development | ForEach-Object { (Get-FileHash -LiteralPath $_.FullName).Hash })
@@ -70,6 +73,9 @@ if ($Mode -eq 'holdout' -and (Test-Path $RecordingDir)) {
     }
 }
 New-Item -ItemType Directory -Force $report | Out-Null
-Invoke-Checked $java (@('-Xmx768m', '-cp', $cp, 'playerpredictor2.Benchmark2', $report,
+$experiment = @()
+if ($Continuous) { $experiment += '-Dpp2.continuous=true' }
+if ($Pretrain) { $experiment += "-Dpp2.pretrain=$((Resolve-Path -LiteralPath $Pretrain).Path)" }
+Invoke-Checked $java (@('-Xmx1536m') + $experiment + @('-cp', $cp, 'playerpredictor2.Benchmark2', $report,
     (Join-Path $PSScriptRoot 'dashboard.html'), $Mode, $Observations) + $Recordings)
 Write-Output (Join-Path $report 'dashboard.html')

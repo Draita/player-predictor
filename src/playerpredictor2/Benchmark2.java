@@ -14,6 +14,10 @@ public final class Benchmark2 {
     private static final int[] MINUTES = {1, 5, 10, 20, 40};
     /** Per-forecast trace of matured 1 s and 30 s trials, written to timeline.json for the paper figures. */
     private static List<Map<String, Object>> timeline = new ArrayList<>();
+    /** Experiment switches: -Dpp2.continuous=true keeps one predictor across segment gaps (e.g. portal trips);
+     *  -Dpp2.pretrain=<recording> first trains that predictor on another recording, unscored. CPU totals are
+     *  not meaningful in these modes because the predictor's counters accumulate across replays. */
+    private static PlayerPredictor2 shared;
     private record Frame(Snapshot snapshot, String dimension) {}
     private record Trial(int start, int end, int horizon, boolean scored, List<Prediction> candidates, List<Plan> plans,
                          Forecast[] forecasts) {}
@@ -75,14 +79,24 @@ public final class Benchmark2 {
         var sessions = new LinkedHashMap<String, Object>();
         var timelines = new LinkedHashMap<String, Object>();
         boolean sparse = args[3].equals("sparse");
+        String pretrain = System.getProperty("pp2.pretrain");
+        boolean continuous = Boolean.getBoolean("pp2.continuous") || pretrain != null;
+        if (pretrain != null) {
+            shared = new PlayerPredictor2(true);
+            var frames = read(Path.of(pretrain));
+            for (int from = 0, to = 1; from < frames.size(); from = to++) {
+                while (to < frames.size() && contiguous(frames.get(to-1), frames.get(to))) to++;
+                if (to-from >= 3) replay(frames.subList(from, to), emptyScores(), new ArrayList<>(),
+                    new EnumMap<>(Arm.class), sparse);
+            }
+            timeline = new ArrayList<>();
+            tickOffset = frames.get(frames.size()-1).snapshot().tick() + 100;
+            System.out.printf("pretrained on %s%n", Path.of(pretrain).getFileName());
+        }
         for (int i = 4; i < args.length; i++) {
             var recording = Path.of(args[i]);
-            var scores = new TreeMap<Integer, Map<Arm, Score>>();
-            for (int h : PlayerPredictor2.HORIZONS) {
-                var perArm = new EnumMap<Arm, Score>(Arm.class);
-                for (var arm : Arm.values()) perArm.put(arm, new Score());
-                scores.put(h, perArm);
-            }
+            if (continuous && pretrain == null) shared = new PlayerPredictor2(true);
+            var scores = emptyScores();
             var traces = new ArrayList<Map<String, Object>>();
             var cpuMs = new EnumMap<Arm, Double>(Arm.class);
             var frames = read(recording);
@@ -121,9 +135,19 @@ public final class Benchmark2 {
         Files.writeString(output.resolve("dashboard.html"), Files.readString(Path.of(args[1])).replace("/*BENCHMARK*/null", payload));
     }
 
+    private static TreeMap<Integer, Map<Arm, Score>> emptyScores() {
+        var scores = new TreeMap<Integer, Map<Arm, Score>>();
+        for (int h : PlayerPredictor2.HORIZONS) {
+            var perArm = new EnumMap<Arm, Score>(Arm.class);
+            for (var arm : Arm.values()) perArm.put(arm, new Score());
+            scores.put(h, perArm);
+        }
+        return scores;
+    }
+
     private static long[] replay(List<Frame> frames, Map<Integer, Map<Arm, Score>> scores,
                                  List<Map<String, Object>> traces, Map<Arm, Double> cpuMs, boolean sparse) {
-        var predictor = new PlayerPredictor2(true);
+        var predictor = shared != null ? shared : new PlayerPredictor2(true);
         var pending = new PriorityQueue<Trial>(Comparator.comparingInt(Trial::end)
             .thenComparingInt(Trial::start).thenComparingInt(Trial::horizon));
         var buffered = new ArrayList<String>();
@@ -394,6 +418,7 @@ public final class Benchmark2 {
     private static boolean visible(int frame, boolean sparse) { return !sparse || frame % 30 <= 4; }
 
     /** Schema-3 adapter. Same snapshot and event representation as the existing replay. */
+    private static long tickOffset;  // pretrain: later recordings continue after the pretraining clock
     private static List<Frame> read(Path path) throws IOException {
         record Event(long tick, String action) {}
         var samples = new ArrayList<JsonObject>();
@@ -404,7 +429,7 @@ public final class Benchmark2 {
                 if (!row.has("kind")) continue;
                 switch (row.get("kind").getAsString()) {
                     case "sample" -> samples.add(row);
-                    case "event" -> events.add(new Event(row.get("t").getAsLong(), row.get("ev").getAsString()));
+                    case "event" -> events.add(new Event(row.get("t").getAsLong() + tickOffset, row.get("ev").getAsString()));
                 }
             }
         }
@@ -412,7 +437,7 @@ public final class Benchmark2 {
         var frames = new ArrayList<Frame>();
         int cursor = 0;
         for (var row : samples) {
-            long t = row.get("t").getAsLong();
+            long t = row.get("t").getAsLong() + tickOffset;
             String dim = row.get("dim").getAsString();
             double x = number(row,"x"), y = number(row,"y"), z = number(row,"z");
             double yaw = Math.toRadians(number(row,"yaw")), pitch = Math.toRadians(number(row,"pitch"));
