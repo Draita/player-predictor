@@ -244,28 +244,42 @@ def prf(c):
 
 
 def persistence(ds):
-    """Persistence vs learners: next-second action, and the exact cell 30 s later."""
+    """Persistence vs learners on the next-second action, overall and split by burst situation.
+
+    Position is deliberately not compared: "same cell" and PP2's "new cell visited" answer different
+    questions, so either metric scores one side 0 by construction.
+    """
     tl = timelines(ds)
     if not tl:
         return None
     arms = ["PERSIST", "PROTECTED", "MOA", "JAHMM", "ORIGINAL"]
     c = {a: [0, 0, 0] for a in arms}
+    bursts = {k: {"seconds": 0, "PROTECTED": 0, "PERSIST": 0} for k in SITUATIONS}
     for sess in tl:
         for seg in sess["segments"]:
             for i, row in enumerate(seg):
                 for a in arms:
                     count(c[a], guess(seg, i, a), row["actual"])
-    end = {"PERSIST": [0, 0], "PROTECTED": [0, 0]}
-    for sess in tl:
-        for r in sess["h30"]:
-            final = sess["pos"].get(r["tick"] + 600)
-            if final is None:
-                continue
-            end["PERSIST"][0] += final == (r["x"], r["z"]); end["PERSIST"][1] += 1
-            if r.get("PROTECTED"):
-                end["PROTECTED"][0] += final == tuple(r["PROTECTED"][:2]); end["PROTECTED"][1] += 1
+                if i:
+                    b = bursts[situation(seg[i - 1]["actual"], row["actual"])]
+                    b["seconds"] += 1
+                    for a in ("PROTECTED", "PERSIST"):
+                        b[a] += guess(seg, i, a) == row["actual"]
     return {"action": {a: dict(zip(["precision", "recall", "f1"], prf(v))) for a, v in c.items()},
-            "endpoint30": {a: {"hits": h, "issued": n, "rate": h / n if n else 0} for a, (h, n) in end.items()}}
+            "bursts": {k: {"seconds": v["seconds"], **{a: v[a] / v["seconds"] if v["seconds"] else 0
+                                                      for a in ("PROTECTED", "PERSIST")}}
+                       for k, v in bursts.items()}}
+
+
+SITUATIONS = ["continues", "ends", "starts", "switches", "idle"]
+
+
+def situation(prev, now):
+    if prev == "none":
+        return "idle" if now == "none" else "starts"
+    if now == "none":
+        return "ends"
+    return "continues" if now == prev else "switches"
 
 
 def fig_persistence(results):
@@ -282,17 +296,18 @@ def fig_persistence(results):
         ax.grid(axis="x", visible=False)
         ax.set_title(f"{LABEL[ds]}: next-second action", fontsize=11)
     axes[0].legend(loc="upper right", fontsize=7.5)
-    ax, names = axes[-1], list(results)
+    ax = axes[-1]
+    res = results.get("development/dense") or next(iter(results.values()))
+    kinds = ["continues", "ends", "starts"]
     for j, a in enumerate(["PERSIST", "PROTECTED"]):
-        vals = [results[d]["endpoint30"][a]["rate"] for d in names]
-        xs = [k + (j - .5) * .34 for k in range(len(names))]
-        ax.bar(xs, vals, width=.32, color=COLOR[a], edgecolor=SURFACE, linewidth=2,
-               label="Stay in current cell" if a == "PERSIST" else "PP2 top visit cell")
+        vals = [res["bursts"][k][a] for k in kinds]
+        xs = [k + (j - .5) * .36 for k in range(len(kinds))]
+        ax.bar(xs, vals, width=.34, color=COLOR[a], edgecolor=SURFACE, linewidth=2, label=ARMS_T[a])
         for x, v in zip(xs, vals):
-            ax.text(x, v + .006, f"{v:.0%}", ha="center", fontsize=8, color=INK2)
-    ax.set_xticks(range(len(names)), [LABEL[d] for d in names], fontsize=9)
-    ax.set_ylim(0, .55); ax.grid(axis="x", visible=False); ax.legend(loc="upper left", fontsize=8)
-    ax.set_title("Exact 8-block cell after 30 s", fontsize=11)
+            ax.text(x, v + .015, f"{v:.0%}", ha="center", fontsize=8, color=INK2)
+    ax.set_xticks(range(len(kinds)), [f"Burst {k}\n({res['bursts'][k]['seconds']} s)" for k in kinds], fontsize=9)
+    ax.set_ylim(0, 1.12); ax.grid(axis="x", visible=False); ax.legend(loc="upper right", fontsize=7.5)
+    ax.set_title("Dev · dense: share right, by situation", fontsize=11)
     fig.suptitle("Persistence baseline, where it applies (dense observations)", x=.01, ha="left",
                  fontweight="bold")
     fig.tight_layout()
