@@ -1,4 +1,8 @@
-# Player Predictor 2: Online, Per-Player Action Forecasting for a Minecraft Opponent
+# Minecraft Player Predictor
+
+**Online, per-player action forecasting for a Minecraft opponent.** The model is called PP2 (Player Predictor 2) below.
+
+![Java 21](https://img.shields.io/badge/Java-21-2a78d6) ![Online learning](https://img.shields.io/badge/learning-online%20%C2%B7%20cold%20start-1baf7a) ![License: MIT](https://img.shields.io/badge/license-MIT-a8a7a2)
 
 <p align="center">
   <img src="paper/figures/anim_forecast.gif" width="860" alt="Replay of a recorded session: player path with the 30-second visit forecast on the left, next-second action probabilities against real actions on the right">
@@ -268,3 +272,9 @@ forecast.
 CPU totals include shared predictor updates, enabled model updates and scored decisions, and exclude report
 generation and scoring. Per-action AP is one-vs-rest. Brier and ECE use each named action's score.
 </details>
+
+## License
+
+[MIT](LICENSE). `run.ps1` downloads the dependencies at build time and does not ship them in this repository.
+They keep their own licenses: JGOAP (MIT), Jahmm (BSD-3-Clause), MOA (GPL-3.0) and Gson (Apache-2.0).
+Anyone distributing a build that bundles MOA must follow the GPL-3.0.
