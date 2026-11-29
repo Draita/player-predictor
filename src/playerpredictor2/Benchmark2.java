@@ -12,6 +12,8 @@ import playerpredictor2.Sensors.Snapshot;
 public final class Benchmark2 {
     private static final Gson JSON = new GsonBuilder().serializeNulls().create();
     private static final int[] MINUTES = {1, 5, 10, 20, 40};
+    /** Per-forecast trace of matured 1 s and 30 s trials, written to timeline.json for the paper figures. */
+    private static List<Map<String, Object>> timeline = new ArrayList<>();
     private record Frame(Snapshot snapshot, String dimension) {}
     private record Trial(int start, int end, int horizon, boolean scored, List<Prediction> candidates, List<Plan> plans,
                          Forecast[] forecasts) {}
@@ -71,6 +73,7 @@ public final class Benchmark2 {
     public static void main(String[] args) throws IOException {
         var output = Path.of(args[0]);
         var sessions = new LinkedHashMap<String, Object>();
+        var timelines = new LinkedHashMap<String, Object>();
         boolean sparse = args[3].equals("sparse");
         for (int i = 4; i < args.length; i++) {
             var recording = Path.of(args[i]);
@@ -107,11 +110,14 @@ public final class Benchmark2 {
                 throw bad;
             }
             sessions.put(recording.getFileName().toString(), result);
+            timelines.put(recording.getFileName().toString(), timeline);
+            timeline = new ArrayList<>();
             System.out.printf("%s · %d observations · %d segments%n", recording.getFileName(), updates, segments);
         }
         String payload = JSON.toJson(Map.of("java", System.getProperty("java.version"), "sessions", sessions,
             "mode", args[2], "observations", args[3]));
         Files.writeString(output.resolve("benchmark.json"), payload);
+        Files.writeString(output.resolve("timeline.json"), JSON.toJson(timelines));
         Files.writeString(output.resolve("dashboard.html"), Files.readString(Path.of(args[1])).replace("/*BENCHMARK*/null", payload));
     }
 
@@ -306,6 +312,21 @@ public final class Benchmark2 {
             }
         }
         long issue = frames.get(trial.start()).snapshot().tick();
+        if (trial.horizon() == 1 || trial.horizon() == 30) {
+            var row = new LinkedHashMap<String, Object>();
+            row.put("tick", issue);
+            row.put("h", trial.horizon());
+            row.put("x", origin.x());
+            row.put("z", origin.z());
+            row.put("actual", legacyActual);
+            for (var arm : List.of(Arm.ORIGINAL, Arm.MOA, Arm.JAHMM, Arm.PROTECTED)) {
+                var f = trial.forecasts()[arm.ordinal()];
+                if (trial.horizon() == 1) row.put(arm.name(), f.actionProbabilities());
+                else if (f.visit() != null) row.put(arm.name(), List.of(f.visit().destination().x(),
+                    f.visit().destination().z(), f.visit().probability(), visited.contains(f.visit().destination())));
+            }
+            timeline.add(row);
+        }
         for (int i = traces.size()-1; i >= 0; i--) {
             var trace = traces.get(i);
             if (trace.get("tick").equals(issue) && trace.get("seconds").equals(trial.horizon())) {
