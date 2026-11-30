@@ -1,8 +1,9 @@
 # Player Predictor
 
-A small online-learning model that watches one player in a 3D game world and guesses what they will do next:
-their next action one second ahead, and roughly where they will be over the next few minutes. It is meant for
-game characters that should anticipate the player instead of only reacting. The current version is called PP2
+A lightweight model that learns a player's habits while they play and guesses what they will do next: their
+next action one second ahead, and roughly where they will be over the next few minutes. It needs no training
+data: it starts empty and updates every second (in ML terms, online learning). It is meant for game
+characters that should anticipate the player instead of only reacting. The current version is called PP2
 (Player Predictor 2).
 
 <p align="center">
@@ -228,7 +229,7 @@ ones.
 - [ ] Average the benchmark over several random seeds, so small model changes can be measured.
 - [ ] Learn a better re-ranker for place forecasts, with the current area as one of the candidates.
 - [x] Score place forecasts and "stays put" on the same measure.
-- [x] Split `PlayerPredictor2` into an action model, a spatial model and the challenger logic.
+- [x] Split the code into a small library (`src/main`) and the benchmark with its experiment models (`src/bench`).
 - [x] One command for all benchmarks and figures (`./run.ps1 -All`), and CI that builds, tests and runs the
       self-test. CI can't run the benchmark itself because the recordings are private.
 - [x] Unit tests for the flood-fill memory, rule learning and the replay scorer.
@@ -240,21 +241,15 @@ ones.
 ## Download
 
 Get the jar from the [latest release](https://github.com/Draita/player-predictor/releases/latest):
-[`player-predictor-2.1.0.jar`](https://github.com/Draita/player-predictor/releases/latest/download/player-predictor-2.1.0.jar)
-(Java 21+). It contains the predictor with JGOAP and Jahmm built in. The only other jar it needs on the
-classpath is [MOA 2019.05.0](https://repo.maven.apache.org/maven2/nz/ac/waikato/cms/moa/moa/2019.05.0/moa-2019.05.0.jar)
-(GPL-3.0).
-
-```powershell
-java -cp "player-predictor-2.1.0.jar;moa-2019.05.0.jar" playerpredictor2.SpaceSmoke
-```
-
-That runs a quick self-test. Or add it with Gradle through [JitPack](https://jitpack.io/#Draita/player-predictor),
-which pulls in MOA automatically:
+[`player-predictor-3.0.0.jar`](https://github.com/Draita/player-predictor/releases/latest/download/player-predictor-3.0.0.jar)
+(Java 21+). It contains the predictor with JGOAP built in. The only other jar it needs on the classpath is
+[MOA 2019.05.0](https://repo.maven.apache.org/maven2/nz/ac/waikato/cms/moa/moa/2019.05.0/moa-2019.05.0.jar)
+(GPL-3.0). Or add it with Gradle through [JitPack](https://jitpack.io/#Draita/player-predictor), which pulls
+in MOA automatically:
 
 ```groovy
 repositories { maven { url 'https://jitpack.io' } }
-dependencies { implementation 'com.github.Draita:player-predictor:v2.1.0' }
+dependencies { implementation 'com.github.Draita:player-predictor:v3.0.0' }
 ```
 
 **Adding it to your own game or mod:** see the [integration guide](docs/USAGE.md). It covers what to feed it
@@ -263,12 +258,10 @@ every second, how to read the forecasts, optional terrain awareness, and include
 ## Running it
 
 Needs JDK 21+ and Python 3 with `matplotlib`. The library itself builds with Gradle:
-`./gradlew build` compiles, runs the unit tests and the self-test. The recordings are personal gameplay data, so they aren't in
+`./gradlew build` compiles it and runs the unit tests. The recordings are personal gameplay data, so they aren't in
 this repository. The numbers behind the figures are in [`docs/results.json`](docs/results.json).
 
 ```powershell
-./run.ps1 -Smoke                                    # compile + flood-fill test, no data needed
-./run.ps1 -Jar                                      # build/player-predictor-2.1.0.jar
 ./run.ps1 -Test                                     # unit tests (same as ./gradlew test)
 ./run.ps1 -All -Holdout a.jsonl,b.jsonl             # all four benchmarks, then the figures
 ./run.ps1                                           # development data, every second observed
@@ -286,19 +279,27 @@ interactive report per setup. `-Continuous` keeps one predictor across map chang
 
 ## Using it in code
 
-The [integration guide](docs/USAGE.md) has the full details. In short: create one `playerpredictor2.PlayerPredictor2` per player and map, and feed it `Sensors.Snapshot`
-observations in order.
+The [integration guide](docs/USAGE.md) has the full details. In short: create one
+`playerpredictor.PlayerPredictor` per player and map, and feed it a `Snapshot` every second.
 
 ```java
-var predictor = new PlayerPredictor2();
+var predictor = new PlayerPredictor();
 var view = predictor.observe(snapshot, world, /*blockBudget*/ 4096); // or observe(snapshot) without terrain
 var next = predictor.predict(view, 1);    // next-second action + probabilities
 var soon = predictor.predict(view, 60);   // likely area in 60 s, sequence, activity
 ```
 
 `observe(snapshot, world, blockBudget)` turns on room, cave and exit detection. The caller supplies a
-`FloodSpace.World` backed only by terrain the character could see. `SpaceSmoke` checks that a cave opening found by
-the flood fill shows up in the 60-second forecast.
+`FloodSpace.World` backed only by terrain the character could see.
+
+### Code layout
+
+| Where | What |
+|---|---|
+| `src/main/java/playerpredictor/` | The library: `PlayerPredictor` (the public class and its result types), `ActionModel` (next-second forest and the JGOAP pick), `RuleLearner` (learned rules and place forecasts), `PlaceTechniques` (hand-written place guesses), `FloodSpace` (room, cave and exit detection), `NumericFacts`, `Snapshot` |
+| `src/bench/java/playerpredictor/` | The replay benchmark (`Benchmark`) and the comparison models (`Challengers`: HMMs, Bayes, other forests). Not part of the jar |
+| `src/test/java/playerpredictor/` | Unit tests |
+| `scripts/make_figures.py` | Figures and `docs/results.json` from benchmark output |
 
 <details>
 <summary>The 20 setups in the benchmark</summary>

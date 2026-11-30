@@ -1,8 +1,7 @@
-package playerpredictor2;
+package playerpredictor;
 
 import java.util.HashMap;
 import java.util.List;
-import playerpredictor2.Sensors.Snapshot;
 
 /** Numeric observations exposed to the existing categorical rule learner. */
 final class NumericFacts {

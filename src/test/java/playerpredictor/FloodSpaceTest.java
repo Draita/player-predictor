@@ -1,4 +1,4 @@
-package playerpredictor2;
+package playerpredictor;
 
 import static org.junit.jupiter.api.Assertions.*;
 

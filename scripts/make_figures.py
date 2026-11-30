@@ -1,4 +1,4 @@
-"""Build the README figures and animations from Benchmark2 output.
+"""Build the README figures and animations from Benchmark output.
 
 Usage (from the repository root, after running the benchmark):
     python scripts/make_figures.py

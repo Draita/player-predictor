@@ -6,7 +6,7 @@ forecasts.
 
 ## 1. Add the jar
 
-Download [`player-predictor-2.1.0.jar`](https://github.com/Draita/player-predictor/releases/latest) and
+Download [`player-predictor-3.0.0.jar`](https://github.com/Draita/player-predictor/releases/latest) and
 [MOA 2019.05.0](https://repo.maven.apache.org/maven2/nz/ac/waikato/cms/moa/moa/2019.05.0/moa-2019.05.0.jar).
 Both need to be on the classpath at runtime. Java 21 or newer is required. Gson is only used by the benchmark,
 so you don't need it.
@@ -15,14 +15,14 @@ Gradle, through [JitPack](https://jitpack.io/#Draita/player-predictor) (pulls in
 
 ```groovy
 repositories { mavenCentral(); maven { url 'https://jitpack.io' } }
-dependencies { implementation 'com.github.Draita:player-predictor:v2.1.0' }
+dependencies { implementation 'com.github.Draita:player-predictor:v3.0.0' }
 ```
 
 Or with the downloaded jar:
 
 ```groovy
 dependencies {
-    implementation files('libs/player-predictor-2.1.0.jar')
+    implementation files('libs/player-predictor-3.0.0.jar')
     implementation 'nz.ac.waikato.cms.moa:moa:2019.05.0'
 }
 ```
@@ -33,7 +33,7 @@ what you distribute. The other option is to have players install MOA separately.
 ## 2. The loop
 
 ```java
-var predictor = new PlayerPredictor2();          // one per player, per map
+var predictor = new PlayerPredictor();          // one per player, per map
 // every 20 ticks (once per second):
 var view = predictor.observe(snapshot);          // learn from what just happened
 var next = predictor.predict(view, 1);           // next-second action
@@ -56,7 +56,7 @@ Rules:
 ## 3. Building a snapshot
 
 ```java
-new Sensors.Snapshot(tick, x, y, z, facts, inventory, actions, gaze, raycast)
+new Snapshot(tick, x, y, z, facts, inventory, actions, gaze, raycast)
 ```
 
 | Field | What to pass |
@@ -150,8 +150,8 @@ public interface World {
 }
 ```
 
-Only report terrain the character could have seen, and return `solid = true` for anything unknown. `SpaceSmoke`
-in the source has a complete small example.
+Only report terrain the character could have seen, and return `solid = true` for anything unknown. The test
+`PlayerPredictorTest.floodFillCaveShaftReachesForecastAsOpening` has a complete small example.
 
 ## 6. Ideas for using it
 
@@ -164,12 +164,11 @@ in the source has a complete small example.
 
 ```java
 import java.util.*;
-import playerpredictor2.*;
-import playerpredictor2.PlayerPredictor.Cell;
-import playerpredictor2.Sensors.Snapshot;
+import playerpredictor.*;
+import playerpredictor.PlayerPredictor.Cell;
 
 public class Watcher {
-    private final Map<UUID, PlayerPredictor2> predictors = new HashMap<>();
+    private final Map<UUID, PlayerPredictor> predictors = new HashMap<>();
 
     /** Call once per second for each tracked player. */
     void onSecond(UUID id, long tick, int x, int y, int z, float yaw, float pitch,
@@ -181,7 +180,7 @@ public class Watcher {
             "sneaking", Boolean.toString(sneaking));
         var snapshot = new Snapshot(tick, x, y, z, facts, Map.of(), actionsThisSecond, lookingAt, lookingAt);
 
-        var predictor = predictors.computeIfAbsent(id, k -> new PlayerPredictor2());
+        var predictor = predictors.computeIfAbsent(id, k -> new PlayerPredictor());
         var view = predictor.observe(snapshot);
 
         var next = predictor.predict(view, 1);

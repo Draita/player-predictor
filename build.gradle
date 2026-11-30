@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'com.github.Draita'
-version = '2.1.0'
+version = '3.0.0'
 
 // Build output goes to build/gradle so build/ can also hold run.ps1 outputs and fetched sources.
 layout.buildDirectory = file('build/gradle')
@@ -16,7 +16,7 @@ java {
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
-// JGOAP and Jahmm are not on Maven Central; compile them from the commits run.ps1 pins.
+// JGOAP (library) and Jahmm (benchmark only) are not on Maven Central; compile them from the commits run.ps1 pins.
 def thirdParty = [
     jgoap: [url: 'https://github.com/fdefelici/jgoap.git', rev: '1e9fec3591216130520766948d16e3c5a8430d0d'],
     jahmm: [url: 'https://github.com/jhauffa/jahmm.git', rev: 'ddbef896810f3f922bc9706a6b62d724710fd00b'],
@@ -45,14 +45,29 @@ def fetchThirdParty = tasks.register('fetchThirdParty') {
 
 sourceSets {
     main {
-        java.srcDirs = ['src', 'build/jgoap/src/main/java', 'build/jahmm/src/main/java']
+        java.srcDirs = ['src/main/java', 'build/jgoap/src/main/java']
+    }
+    // Replay benchmark and experiment arms: same package as the library, never in its jar.
+    bench {
+        java.srcDirs = ['src/bench/java', 'build/jahmm/src/main/java']
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
     }
     test {
-        java.srcDirs = ['test']
+        compileClasspath += sourceSets.bench.output
+        runtimeClasspath += sourceSets.bench.output
     }
 }
 
+configurations {
+    benchImplementation.extendsFrom implementation
+    benchRuntimeOnly.extendsFrom runtimeOnly
+    testImplementation.extendsFrom benchImplementation
+    testRuntimeOnly.extendsFrom benchRuntimeOnly
+}
+
 tasks.named('compileJava') { dependsOn fetchThirdParty }
+tasks.named('compileBenchJava') { dependsOn fetchThirdParty }
 tasks.named('sourcesJar') { dependsOn fetchThirdParty }
 
 tasks.named('jar') {
@@ -65,10 +80,6 @@ tasks.named('jar') {
         into 'META-INF/licenses'
         rename { 'jgoap.txt' }
     }
-    from('build/jahmm/LICENSE') {
-        into 'META-INF/licenses'
-        rename { 'jahmm.txt' }
-    }
 }
 
 repositories {
@@ -77,7 +88,7 @@ repositories {
 
 dependencies {
     api 'nz.ac.waikato.cms.moa:moa:2019.05.0'
-    implementation 'com.google.code.gson:gson:2.11.0'
+    benchImplementation 'com.google.code.gson:gson:2.11.0'
 
     testImplementation platform('org.junit:junit-bom:5.11.3')
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -87,16 +98,6 @@ dependencies {
 tasks.named('test') {
     useJUnitPlatform()
 }
-
-tasks.register('smoke', JavaExec) {
-    description = 'Runs the SpaceSmoke self-test against the compiled library.'
-    group = 'verification'
-    dependsOn 'classes'
-    classpath = sourceSets.main.runtimeClasspath
-    mainClass = 'playerpredictor2.SpaceSmoke'
-}
-
-tasks.named('check') { dependsOn 'smoke' }
 
 publishing {
     publications {

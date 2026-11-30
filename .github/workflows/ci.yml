@@ -15,5 +15,5 @@ jobs:
           java-version: '21'
           cache: gradle
       - run: chmod +x gradlew
-      - name: Build, test and smoke
+      - name: Build and test
         run: ./gradlew build

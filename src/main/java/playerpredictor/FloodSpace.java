@@ -1,4 +1,4 @@
-package playerpredictor2;
+package playerpredictor;
 
 import java.util.*;
 
@@ -9,7 +9,6 @@ public final class FloodSpace {
     static final int RADIUS = 32, RAYS = 16, ROOM_CELLS = 400, CELLS = 16384, WIDE = 4, MAX_OPENINGS = 8, MAX_DROP = 8, CACHE_TICKS = 100, TRAIL = 40, DROP_HEIGHT = 3, MAX_KNOWN = 32;
     static final double CLIMB_COST = 1.5;
     static final int[][] DIR4 = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
-    static final String[] COMPASS = { "E", "SE", "S", "SW", "W", "NW", "N", "NE" };
 
     public record Vec(double x, double y, double z) {
         static Vec cell(int x, int y, int z) { return new Vec(x + .5, y, z + .5); }
@@ -85,7 +84,6 @@ public final class FloodSpace {
     static long id(int x, int y, int z) { return ((long) (x & 0x1FFFFF) << 42) | ((long) (z & 0x1FFFFF) << 21) | (y & 0x1FFFFF); }
     static String gridKey(Vec v) { return (v.bx() >> 2) + "," + (v.by() >> 2) + "," + (v.bz() >> 2); }
     static boolean stuck(World w, int x, int lo, int hi, int z) { for (int k = lo; k <= hi; k++) if (w.solid(x, k, z)) return true; return false; }
-    static String skyName(int s) { return s == World.DIRECT ? "direct" : s == World.COVER ? "cover" : "unknown"; }
     static boolean wall(World w, int x, int y, int z) { return w.solid(x, y, z) && w.door(x, y, z) != 3; }
     static double sum(Map<String, Double> m) { return m.values().stream().mapToDouble(Double::doubleValue).sum(); }
     static Vec dir(Vec pos, int sx, int sz) { return new Vec(pos.x() - sx, 0, pos.z() - sz).norm(); }
@@ -297,33 +295,4 @@ public final class FloodSpace {
 
     public static List<Exit> exits(Memory m) { return m.scan != null && enclosed(m.scan.kind()) ? ranked(m) : List.of(); }
     static boolean enclosed(String kind) { return "ROOM".equals(kind) || "CAVE".equals(kind) || "ROOFLESS".equals(kind); }
-
-    static String compass(Vec d) {
-        if (d.len() < 1e-6) return "here";
-        double a = (Math.toDegrees(Math.atan2(d.z(), d.x())) + 360) % 360;
-        return COMPASS[(int) Math.round(a / 45) % 8];
-    }
-
-    static List<String> report(Memory m) {
-        List<String> out = new ArrayList<>();
-        Scan s = m.scan;
-        if (s == null) { out.add("  spatial: unknown (no scan yet)"); return out; }
-        out.add(String.format(Locale.ROOT, "  spatial: kind=%s confidence=%.2f visited=%d solidBoundaries=%d unexplored=%d scan=%.1fms complete=%s sky=%s",
-            s.kind(), s.confidence(), s.visited(), s.solid(), s.unexplored(), s.micros() / 1000.0, s.complete() ? "yes" : "no", skyName(s.sky())));
-        Region cur = m.regions.get(m.region);
-        out.add(String.format(Locale.ROOT, "  regions: current=%s kind=%s visits=%d previous=%s remembered=%d routes=%.0f",
-            m.region, cur == null ? "-" : cur.kind(), cur == null ? 0 : cur.visits(), m.prevRegion.isEmpty() ? "none" : m.prevRegion, m.regions.size(), sum(m.transitions)));
-        out.add("  entrance: " + (m.entrance == null ? "none yet (no sky-to-covered transition seen)" : "exterior " + m.entrance.bx() + "," + m.entrance.by() + "," + m.entrance.bz())
-            + " | entry: " + (m.entryKey == null ? "none (unknown)" : "opening " + m.entryKey + (m.entryOneWay ? " one-way (drop, reverse obstructed)" : "")));
-        long acc = s.openings().stream().filter(o -> o.need().isEmpty()).count();
-        out.add(String.format(Locale.ROOT, "  openings: %d accessible, %d need env change, %d wider than %d, maxWidth=%d, remembered=%d",
-            acc, s.openings().size() - acc, s.wide(), WIDE, s.openings().stream().mapToInt(Opening::width).max().orElse(0), m.known.size()));
-        for (Opening o : s.openings())
-            out.add(String.format(Locale.ROOT, "  opening %s: dist=%d cost=%.1f heading=%s sky=%s size=%dx%d route=%s need=%s exit_%s=%.2f",
-                o.key(), o.steps(), o.cost(), compass(o.dir()), skyName(o.sky()), o.width(), o.span(), String.join(",", o.route()),
-                o.need().isEmpty() ? "none" : String.join(",", o.need()), o.key().replace(',', '_'), exitPrior(m, o.key())));
-        out.add("  ranked: " + (ranked(m).isEmpty() ? "none" : ranked(m).stream().map(e -> String.format(Locale.ROOT, "%s=%.2f", e.key(), e.p())).collect(java.util.stream.Collectors.joining(" "))));
-        out.add(String.format(Locale.ROOT, "  rules: sameOpening=%.2f from %.0f leaves, %.0f uses recorded", leaveSame(m), m.leaves, sum(m.exitUse)));
-        return out;
-    }
 }

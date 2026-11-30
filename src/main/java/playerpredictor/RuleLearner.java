@@ -1,47 +1,20 @@
-package playerpredictor2;
-import java.util.stream.Stream;
+package playerpredictor;
 
 import java.util.*;
-import java.util.function.Consumer;
-import java.util.function.ToDoubleFunction;
 import java.util.stream.Collectors;
-import playerpredictor2.Sensors.Snapshot;
+import java.util.stream.Stream;
+import playerpredictor.PlayerPredictor.*;
 
-public final class PlayerPredictor {
-    public record Cell(int x, int y, int z) {}
-    public record Prediction(String technique, String outcome, Cell destination, double probability,
-                             double etaSeconds, int support) {}
-    public record Rule(List<String> conditions, String outcome, int seconds, int support, int successes,
-                       double probability, double brier, double parentBrier, String status) {
-        public int failures() { return support - successes; }
-    }
-    public record Plan(int horizonSeconds, List<String> preconditions, List<String> actions, String observedEffect,
-                       double probability, double durationSeconds, int support, String status) {}
-    public record Space(String kind, double confidence, boolean covered, int visited, int openings, int wide, boolean complete, List<FloodSpace.Exit> exits) {}
-    public record Classifier(String name, int seconds, int support, int hits, double brier, double baseline, String status) {}
-    public record Learned(List<Prediction> visits, Map<String,Double> actions) {}
-    /** Timed exit odds: p(player leaves through this exit within seconds), with the number of trials behind them (support). */
-    public record ExitTiming(Map<Integer,Double> p, int support) {
-        public double p(int seconds) { return p.getOrDefault(seconds, .5); }
-    }
-    public record View(Snapshot sensors, Map<Integer,List<Prediction>> predictions, List<Rule> rules,
-                       List<Plan> plans, List<String> observedChanges, List<String> firstOccurrences,
-                       int storedRules, long learningMicros, Space space, List<Classifier> classifiers,
-                       Map<String, ExitTiming> exitTiming) {
-        public Optional<Prediction> visit(Cell position, int seconds) {
-            return predictions.getOrDefault(seconds, List.of()).stream()
-                .filter(p -> grid(position).equals(p.destination())).findFirst();
-        }
-    }
-
+/** Version-1 rule learner: windows, scored rules and plans over categorical facts. */
+final class RuleLearner {
     public static final Set<String> TECHNIQUES = Set.of("gaze", "raycast", "attention", "glances", "approach",
         "occupancy", "route", "entrance", "return", "familiar", "unfinished", "rules", "plans", "opening");
 
     static Cell grid(Cell c) {
-        return new Cell(Math.floorDiv(c.x, 8) * 8, Math.floorDiv(c.y, 4) * 4, Math.floorDiv(c.z, 8) * 8);
+        return new Cell(Math.floorDiv(c.x(), 8) * 8, Math.floorDiv(c.y(), 4) * 4, Math.floorDiv(c.z(), 8) * 8);
     }
     static Cell position(Snapshot s) { return grid(new Cell(s.x(), s.y(), s.z())); }
-    static String visit(Cell c) { return "visit:" + c.x + "," + c.y + "," + c.z; }
+    static String visit(Cell c) { return "visit:" + c.x() + "," + c.y() + "," + c.z(); }
     static Cell destination(String label) {
         if (!label.startsWith("visit:")) return null;
         String[] parts = label.substring(6).split(",");
@@ -55,8 +28,7 @@ public final class PlayerPredictor {
     record Memory(long step, Set<String> seen, List<Saved> scores, List<ExitCount> exitOdds) {
         Memory(long step, Set<String> seen, List<Saved> scores) { this(step, seen, scores, null); }
     }
-    record Trial(Key key, double probability, double baseline, String outcome, float[] features) {}
-    record Evaluation(long tick, int horizon, float[] features, int actual) {}
+    record Trial(Key key, double probability, double baseline, String outcome) {}
     record Comparison(Key key, String candidate, String gaze) {}
 
     static final class Score {
@@ -167,17 +139,15 @@ public final class PlayerPredictor {
     private final Set<String> armedExits = new HashSet<>();
     private long step;
     final Set<String> boosts = new HashSet<>(List.of("progressive", "pruning")); // benchmark toggles
-    ToDoubleFunction<float[]> evaluator;
-    Consumer<Evaluation> evaluations;
     List<FloodSpace.Exit> exits = List.of(); // room openings from FloodSpace, set on server thread before observe
     FloodSpace.Scan scan; // latest FloodSpace scan for the dashboard
 
-    public PlayerPredictor(Collection<Integer> horizons, Set<String> techniques) {
+    public RuleLearner(Collection<Integer> horizons, Set<String> techniques) {
         this.horizons = horizons.stream().filter(h -> h > 0 && h <= 600).distinct().sorted().limit(12).toList();
         this.techniques = Set.copyOf(techniques);
     }
 
-    public PlayerPredictor() { this(List.of(60, 180, 300), TECHNIQUES); }
+    public RuleLearner() { this(List.of(60, 180, 300), TECHNIQUES); }
 
     Memory memory() { return new Memory(step, Set.copyOf(seen),
         scores.entrySet().stream().map(e -> new Saved(e.getKey(), e.getValue())).toList(),
@@ -262,7 +232,7 @@ public final class PlayerPredictor {
             List<Prediction> guesses = new ArrayList<>();
             Window fresh = s.tick() >= nextWindow.getOrDefault(seconds, Long.MIN_VALUE)
                 ? new Window(s, seconds, features) : null;
-            List<Prediction> candidates = new ArrayList<>(Spatial.predict(history, seconds, techniques));
+            List<Prediction> candidates = new ArrayList<>(PlaceTechniques.predict(history, seconds, techniques));
             FloodSpace.Vec here = FloodSpace.Vec.cell(s.x(), s.y(), s.z());
             if (techniques.contains("opening")) for (FloodSpace.Exit exit : exits) {
                 double eta = Math.max(.5, exit.pos().dist(here) / 4.0);
@@ -277,11 +247,11 @@ public final class PlayerPredictor {
                 Score score = scores.get(key);
                 boolean opening = guess.technique().equals("opening");
                 if (opening || score != null && score.count >= 3) guesses.add(new Prediction(guess.technique(), guess.outcome(),
-                    cell, opening ? guess.probability() : probability(key, score, .5), opening ? guess.etaSeconds() : score.eta(),
+                    cell, opening ? guess.probability() : score.probability(), opening ? guess.etaSeconds() : score.eta(),
                     opening ? guess.support() : score.count));
                 if (fresh != null && fresh.trials.stream().noneMatch(t -> t.key.equals(key))) {
                     score = seed(key);
-                    fresh.track(new Trial(key, score.probability(), .5, outcome, numeric(key, score, .5)));
+                    fresh.track(new Trial(key, score.probability(), .5, outcome));
                 }
             }
             int[] probationTrials = {0};
@@ -296,7 +266,7 @@ public final class PlayerPredictor {
                     rules.add(new Rule(key.conditions, key.outcome, seconds, score.count, score.hits, score.probability(),
                         score.brier(), score.weight == 0 ? -1 : score.baseline / score.weight, status));
                     if ("ESTABLISHED".equals(status) || (key.conditions.isEmpty() && score.hits >= 2)) {
-                        double probability = probability(key, score, simpler(key));
+                        double probability = score.probability();
                         if (sequence) {
                             List<String> sequenceSteps = List.of(key.outcome.substring(9).split("\\|"));
                             List<String> actions = sequenceSteps.stream().filter(a -> a.startsWith("action:")).toList();
@@ -312,7 +282,7 @@ public final class PlayerPredictor {
                 if (fresh != null && (fresh.trials.size() < 512 || score.count >= 3
                         || PROBATION > 0 && onProbation(key, score) && probationTrials[0]++ < PROBATION_TRIALS)) {
                     double baseline = simpler(key);
-                    fresh.track(new Trial(key, score.probability(), baseline, key.outcome, numeric(key, score, baseline)));
+                    fresh.track(new Trial(key, score.probability(), baseline, key.outcome));
                 }
             }
             if (fresh != null) {
@@ -341,38 +311,6 @@ public final class PlayerPredictor {
             alternatives(topPlans), List.copyOf(outcomes),
             features.stream().filter(f -> f.startsWith("first:")).map(f -> f.substring(6)).toList(),
             scores.size(), (System.nanoTime() - begin) / 1000, space, List.copyOf(classifiers), exitTiming());
-    }
-
-    /** Read-only query: learned visits and action/sequence probabilities for a hypothetical snapshot. Never mutates state. */
-    public synchronized Learned learned(Snapshot hypothetical, int seconds) {
-        List<String> features = facts(NumericFacts.add(hypothetical, List.of()), null, false);
-        Set<String> matching = new HashSet<>(features);
-        Cell here = position(hypothetical);
-        Map<Cell,Prediction> visits = new LinkedHashMap<>();
-        Map<String,Double> actions = new TreeMap<>();
-        for (var entry : scores.entrySet()) {
-            Key key = entry.getKey();
-            if (key.seconds != seconds || key.outcome.startsWith("@") || !matching.containsAll(key.conditions)) continue;
-            boolean sequence = key.outcome.startsWith("sequence:");
-            if (!techniques.contains(sequence ? "plans" : "rules")) continue;
-            Score score = entry.getValue();
-            if (!"ESTABLISHED".equals(score.status(key.conditions.size())) && !(key.conditions.isEmpty() && score.hits >= 2)) continue;
-            if (key.outcome.startsWith("visit:")) {
-                Cell cell = destination(key.outcome);
-                visits.merge(cell, new Prediction("rules", key.outcome, cell, score.probability(), score.eta(), score.count),
-                    (a, b) -> a.probability() >= b.probability() ? a : b);
-            } else if (key.outcome.startsWith("action:") || sequence) actions.merge(key.outcome, score.probability(), Math::max);
-        }
-        Score gaze = scores.get(new Key(seconds, List.of(), "@gaze"));
-        if (hypothetical.gaze() != null && gaze != null && gaze.count >= 3) {
-            Cell cell = grid(hypothetical.gaze());
-            visits.merge(cell, new Prediction("gaze", visit(cell), cell, gaze.probability(), gaze.eta(), gaze.count),
-                (a, b) -> a.probability() >= b.probability() ? a : b);
-        }
-        visits.remove(here);
-        List<Prediction> ranked = visits.values().stream().sorted(Comparator.comparingDouble(Prediction::probability).reversed())
-            .limit(32).toList();
-        return new Learned(ranked, Map.copyOf(actions));
     }
 
     public synchronized void openings(List<FloodSpace.Exit> found) { exits = List.copyOf(found); }
@@ -416,17 +354,17 @@ public final class PlayerPredictor {
     private static List<Plan> alternatives(List<Plan> observed) {
         List<Plan> result = new ArrayList<>(observed);
         for (Plan start : observed) {
-            if (start.actions.size() != 2 || !start.actions.getLast().equals(start.observedEffect)) continue;
+            if (start.actions().size() != 2 || !start.actions().getLast().equals(start.observedEffect())) continue;
             for (Plan end : observed) {
-                if (end.horizonSeconds != start.horizonSeconds || end.actions.size() != 2
-                    || !end.actions.getFirst().equals(start.actions.getLast())
-                    || start.actions.contains(end.actions.getLast())) continue;
-                List<String> actions = List.of(start.actions.getFirst(), start.actions.getLast(), end.actions.getLast());
-                if (result.stream().anyMatch(p -> p.horizonSeconds == start.horizonSeconds && p.actions.equals(actions))) continue;
-                Set<String> conditions = new TreeSet<>(start.preconditions);
-                conditions.addAll(end.preconditions);
-                result.add(new Plan(start.horizonSeconds, List.copyOf(conditions), actions, end.observedEffect,
-                    start.probability * end.probability, -1, 0, "EXPERIMENTAL"));
+                if (end.horizonSeconds() != start.horizonSeconds() || end.actions().size() != 2
+                    || !end.actions().getFirst().equals(start.actions().getLast())
+                    || start.actions().contains(end.actions().getLast())) continue;
+                List<String> actions = List.of(start.actions().getFirst(), start.actions().getLast(), end.actions().getLast());
+                if (result.stream().anyMatch(p -> p.horizonSeconds() == start.horizonSeconds() && p.actions().equals(actions))) continue;
+                Set<String> conditions = new TreeSet<>(start.preconditions());
+                conditions.addAll(end.preconditions());
+                result.add(new Plan(start.horizonSeconds(), List.copyOf(conditions), actions, end.observedEffect(),
+                    start.probability() * end.probability(), -1, 0, "EXPERIMENTAL"));
                 if (result.size() >= 16) return List.copyOf(result);
             }
         }
@@ -446,52 +384,29 @@ public final class PlayerPredictor {
     }
 
     private int priority(int seconds, Prediction prediction) {
-        if (prediction.destination == null || prediction.technique.equals("gaze")) return 1;
-        Score comparison = scores.get(comparisonKey(seconds, prediction.technique));
+        if (prediction.destination() == null || prediction.technique().equals("gaze")) return 1;
+        Score comparison = scores.get(comparisonKey(seconds, prediction.technique()));
         return comparison != null && comparison.count >= 12 && comparison.error + comparison.weight * .015 < comparison.baseline
             ? 0 : 2;
     }
 
     private void compareToGaze(int seconds, List<Prediction> guesses, Window window) {
-        Prediction gaze = guesses.stream().filter(p -> p.technique.equals("gaze")).findFirst().orElse(null);
+        Prediction gaze = guesses.stream().filter(p -> p.technique().equals("gaze")).findFirst().orElse(null);
         if (gaze == null) return;
         Map<String,Prediction> best = new HashMap<>();
         for (Prediction p : guesses) {
-            if (p.destination == null || p.technique.equals("gaze")) continue;
-            best.merge(p.technique, p, (a, b) -> a.probability >= b.probability ? a : b);
+            if (p.destination() == null || p.technique().equals("gaze")) continue;
+            best.merge(p.technique(), p, (a, b) -> a.probability() >= b.probability() ? a : b);
         }
         for (Prediction candidate : best.values()) {
-            Key key = comparisonKey(seconds, candidate.technique);
+            Key key = comparisonKey(seconds, candidate.technique());
             seed(key);
-            String cell = visit(candidate.destination);
-            String baseline = visit(gaze.destination);
+            String cell = visit(candidate.destination());
+            String baseline = visit(gaze.destination());
             window.comparisons.add(new Comparison(key, cell, baseline));
             window.trackedOutcomes.add(cell);
             window.trackedOutcomes.add(baseline);
         }
-    }
-
-    private float[] numeric(Key key, Score score, double baseline) {
-        Map<String,String> observed = history.getLast().facts();
-        return new float[] {(float) score.probability(), (float) baseline, score.count, score.hits,
-            (float) score.weight, key.conditions.size(), key.seconds, (float) score.eta(),
-            key.outcome.startsWith("@") ? 1 : 0, key.outcome.startsWith("sequence:") ? 1 : 0,
-            key.outcome.startsWith("visit:") ? 1 : 0, number(observed, "raw.health"),
-            number(observed, "raw.hunger"), number(observed, "raw.block_light"), number(observed, "raw.sky_light"),
-            number(observed, "raw.inventory_empty_slots"), number(observed, "raw.session_age")};
-    }
-
-    private static float number(Map<String,String> facts, String key) {
-        String value = facts.get(key);
-        if (value == null) return -1;
-        try {
-            float parsed = Float.parseFloat(value);
-            return Float.isFinite(parsed) ? parsed : -1;
-        } catch (NumberFormatException ignored) { return -1; }
-    }
-
-    private double probability(Key key, Score score, double baseline) {
-        return evaluator == null ? score.probability() : evaluator.applyAsDouble(numeric(key, score, baseline));
     }
 
     private double simpler(Key key) {
@@ -542,8 +457,6 @@ public final class PlayerPredictor {
             Score score = scores.get(trial.key);
             Double delay = window.outcomes.get(trial.outcome);
             if (score != null) score.update(step, trial, delay);
-            if (evaluations != null && trial.features[2] >= 3)
-                evaluations.accept(new Evaluation(window.start, window.horizon * 20, trial.features, delay == null ? 0 : 1));
         });
         window.outcomes.entrySet().stream()
             .filter(e -> techniques.contains(e.getKey().startsWith("sequence:") ? "plans" : "rules"))

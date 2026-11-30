@@ -1,36 +1,52 @@
-package playerpredictor2;
+package playerpredictor;
 
 import be.ac.ulg.montefiore.run.jahmm.*;
 import be.ac.ulg.montefiore.run.jahmm.learn.BaumWelchScaledLearner;
 import com.yahoo.labs.samoa.instances.*;
-import it.fdf.goap.astar.planner.ASGPlanner;
-import it.fdf.goap.domain.*;
 import java.util.*;
 import moa.classifiers.meta.AdaptiveRandomForest;
-import playerpredictor2.PlayerPredictor.*;
-import playerpredictor2.PlayerPredictor.Prediction;
-import playerpredictor2.PlayerPredictor2.Arm;
-import playerpredictor2.PlayerPredictor2.Forecast;
-import playerpredictor2.Sensors.Snapshot;
-import static playerpredictor2.PlayerPredictor2.ACTIONS;
-import static playerpredictor2.PlayerPredictor2.ALL_ACTIONS;
-import static playerpredictor2.PlayerPredictor2.cpu;
+import playerpredictor.ActionModel.Option;
+import playerpredictor.PlayerPredictor.*;
+import playerpredictor.PlayerPredictor.Prediction;
+import static playerpredictor.ActionModel.loss;
+import static playerpredictor.ActionModel.plan;
+import static playerpredictor.PlayerPredictor.ACTIONS;
+import static playerpredictor.PlayerPredictor.cpu;
 
 /**
  * Experiment arms: wide forests, HMM behaviour states, Bayes visit evidence, cost variants and Arm-gated challengers.
  * Every arm is scored on the same frames, so each one reads the shared action model but never changes it.
+ * It owns the predictor under test so the benchmark drives both through one object.
  */
 final class Challengers {
-    private record Option<T>(T value, List<String> steps, double cost) {}
+    static final List<String> ALL_ACTIONS = List.of("none", "action:attack", "action:break", "action:place", "action:use",
+        "action:hurt", "action:screen", "action:craft", "action:open.storage", "action:open.crafting",
+        "action:open.menu", "action:open.other", "action:interact",
+        "action:attempt.attack", "action:attempt.place", "action:attempt.craft", "action:attempt.storage",
+        "action:attempt.use_block", "action:drop.stack", "action:drop.item", "action:storage.put", "action:storage.take");
 
+    enum Arm {
+        ORIGINAL, JGOAP, MOA, JAHMM, BAYES, FULL, ARF, HMM2, HMM4, COST_LIGHT, COST_STRONG, DECAY2, DECAY10, PROTECTED,
+        WIDE, RARE, FAST, ACTIVITY_HMM, VISIT_BAYES, LONG_COST;
+        boolean wide() { return this == WIDE || this == RARE || this == FAST; }
+        boolean gated() { return this == ACTIVITY_HMM || this == VISIT_BAYES || this == LONG_COST; }
+        boolean full() { return this == FULL || this == COST_LIGHT || this == COST_STRONG; }
+        boolean forest() { return this == ARF || this == PROTECTED || gated(); }
+        boolean usesMoa() { return full() || this == MOA || forest(); }
+        int hmm() { return full() || this == JAHMM || this == ACTIVITY_HMM ? 1 : this == HMM2 ? 0 : this == HMM4 ? 2 : -1; }
+        int bayes() { return full() || this == BAYES || this == VISIT_BAYES ? 1 : this == DECAY2 ? 0 : this == DECAY10 ? 2 : -1; }
+        double strength() { return this == COST_LIGHT ? .5 : this == COST_STRONG ? 2 : 1; }
+    }
+
+    final PlayerPredictor predictor = new PlayerPredictor(true);
     final long[] wideCpu = new long[2], hmmCpu = new long[3], bayesCpu = new long[3];
     long featureCpu, activityBayesCpu;
-    private final ActionModel actions;
+    final ActionModel actions = predictor.actions;
     private final AdaptiveRandomForest[] wideModels = {new AdaptiveRandomForest(), new AdaptiveRandomForest()};
     private final double[][] wideOdds = new double[2][ALL_ACTIONS.size()];
     private final int[] support = new int[ALL_ACTIONS.size()];
     private final Map<String, int[]> paired = new HashMap<>();
-    private final InstancesHeader wideHeader;
+    private final InstancesHeader wideHeader = ActionModel.header("expanded", ALL_ACTIONS);
     private final Behavior[] behaviors = {new Behavior(2), new Behavior(3), new Behavior(4)};
     private final List<ObservationInteger> symbols = new ArrayList<>();
     private final Map<Integer, Evidence[]> evidence = new HashMap<>();
@@ -39,15 +55,7 @@ final class Challengers {
     private double[] previousWide;
     private int observations;
 
-    Challengers(ActionModel actions, boolean experiments) {
-        this.actions = actions;
-        var expanded = new ArrayList<Attribute>();
-        for (String name : ActionModel.MOTION) expanded.add(new Attribute(name));
-        for (String action : ALL_ACTIONS) expanded.add(new Attribute("seen_" + action));
-        expanded.add(new Attribute("next_action", ALL_ACTIONS));
-        wideHeader = new InstancesHeader(new Instances("expanded", expanded, 0));
-        wideHeader.setClassIndex(expanded.size()-1);
-        if (!experiments) return;
+    Challengers() {
         wideModels[1].treeLearnerOption.setValueViaCLIString("ARFHoeffdingTree -g 20");
         for (var model : wideModels) {
             model.ensembleSizeOption.setValue(5);
@@ -57,14 +65,20 @@ final class Challengers {
         }
     }
 
-    void observe(Snapshot current, ActionModel.Step step) {
+    View observe(Snapshot current) {
+        var view = predictor.observe(current);
+        observe(current, actions.last);
+        return view;
+    }
+
+    private void observe(Snapshot current, ActionModel.Step step) {
         long start = cpu();
-        Cell here = PlayerPredictor.position(current);
+        Cell here = RuleLearner.position(current);
         cellActions.computeIfAbsent(here, key -> new double[ACTIONS.size()])[step.actual()]++;
         symbols.add(new ObservationInteger(step.actual() != 0 ? 2 : step.features()[0] >= 1 ? 1 : 0));
         if (symbols.size() > 360) symbols.removeFirst();
         observations++;
-        int wideActual = PlayerPredictor2.wideAction(current.actions());
+        int wideActual = wideAction(current.actions());
         var wide = Arrays.copyOf(step.features(), wideHeader.classIndex());
         Arrays.fill(wide, 6, wide.length, 0);
         wide[6+wideActual] = 1;
@@ -84,6 +98,29 @@ final class Challengers {
             behaviors[i].update(symbols, observations);
             hmmCpu[i] += cpu()-start;
         }
+    }
+
+    static int wideAction(List<String> events) {
+        for (String value : events) {
+            String action = value.split(":", 2)[0];
+            int i = ALL_ACTIONS.indexOf("action:"+action);
+            if (i > 0) return i;
+            if (action.startsWith("open.")) return ALL_ACTIONS.indexOf("action:open.other");
+            if (action.startsWith("interact.")) return ALL_ACTIONS.indexOf("action:interact");
+        }
+        return 0;
+    }
+
+    /** CPU nanoseconds the arm shares across all horizons: only the components it actually reads. */
+    long sharedCpu(Arm arm) {
+        long shared = predictor.spaceCpu;
+        if (arm.usesMoa() || arm.hmm() >= 0 || arm.wide()) shared += actions.featureCpu+featureCpu;
+        if (arm.wide()) shared += wideCpu[arm == Arm.FAST ? 1 : 0];
+        if (arm.usesMoa()) shared += actions.cpu[arm.forest() ? 1 : 0];
+        if (arm.hmm() >= 0) shared += hmmCpu[arm.hmm()];
+        if (arm.bayes() >= 0) shared += bayesCpu[arm.bayes()];
+        if (arm == Arm.VISIT_BAYES) shared += activityBayesCpu;
+        return shared;
     }
 
     double[] states() { return behaviors[1].posterior.clone(); }
@@ -139,6 +176,8 @@ final class Challengers {
     }
 
     Forecast forecast(View view, int h, Arm arm, List<Prediction> visits) {
+        if (arm == Arm.PROTECTED || h > 1 && (arm == Arm.ORIGINAL || arm.wide()))
+            return actions.forecast(view, h, visits);
         boolean moaOn = actions.updates > 0 && arm.usesMoa();
         boolean hmmOn = arm.hmm() >= 0 && !arm.gated();
         double[] actionOdds = actions.odds[arm.forest() ? 1 : 0];
@@ -155,7 +194,7 @@ final class Challengers {
                     double vote = i == 0 || support[i] > 0 ? p[i]*bonus : .001;
                     options.add(new Option<>(ALL_ACTIONS.get(i), List.of(ALL_ACTIONS.get(i)), loss(vote)));
                 }
-                return new Forecast(plan(options), p, null, null, null);
+                return new Forecast(plan(options), p, null, null, null, null, null);
             }
             var priors = view.predictions().getOrDefault(1, List.of()).stream()
                 .filter(p -> ACTIONS.contains(p.outcome())).toList();
@@ -176,19 +215,16 @@ final class Challengers {
             Arrays.setAll(probabilities, i -> probabilities[i]/total);
             String action = arm == Arm.ORIGINAL ? (priors.isEmpty() || priors.getFirst().probability() < .5
                 ? "none" : priors.getFirst().outcome()) : plan(options);
-            return new Forecast(action, probabilities, null, null, null);
+            return new Forecast(action, probabilities, null, null, null, null, null);
         }
         var learned = view.plans().stream().filter(p -> p.horizonSeconds() == h && !p.actions().isEmpty()).toList();
         var sequences = learned.stream().filter(p -> p.actions().size() >= 2).toList();
         var activities = learned.stream().filter(p -> !p.observedEffect().startsWith("action:")).toList();
-        if (arm == Arm.ORIGINAL || arm == Arm.PROTECTED || arm.wide())
-            return new Forecast(null, null, visits.isEmpty() ? null : visits.getFirst(),
-                sequences.isEmpty() ? null : sequences.getFirst(), activities.isEmpty() ? null : activities.getFirst());
         if (arm.gated()) return gatedPlan(h, arm, view, visits, sequences, activities);
         var options = new ArrayList<Option<Prediction>>();
         var allStats = evidence.get(h);
         var stats = arm.bayes() < 0 || allStats == null ? null : allStats[arm.bayes()];
-        Cell here = PlayerPredictor.position(view.sensors());
+        Cell here = RuleLearner.position(view.sensors());
         for (int i = 0; i < visits.size(); i++) {
             var p = visits.get(i);
             Cell to = p.destination();
@@ -208,7 +244,7 @@ final class Challengers {
         }
         return new Forecast(null, null, plan(options),
             learnedPlan(sequences, moaOn, actionOdds, hmmOn, interact, strength),
-            learnedPlan(activities, moaOn, actionOdds, hmmOn, interact, strength));
+            learnedPlan(activities, moaOn, actionOdds, hmmOn, interact, strength), null, null);
     }
 
     private Forecast gatedPlan(int h, Arm arm, View view, List<Prediction> visits, List<Plan> sequences, List<Plan> activities) {
@@ -292,42 +328,6 @@ final class Challengers {
         return plan(options);
     }
 
-    private static <T> T plan(List<Option<T>> options) {
-        if (options.isEmpty()) return null;
-        var planner = new ASGPlanner();
-        var start = new GState();
-        start.set("started", false);
-        planner.setState(start);
-        var goal = new GGoal("forecast");
-        goal.expect("done", true);
-        planner.addGoal(goal);
-        var selected = new IdentityHashMap<GAction, T>();
-        for (int i = 0; i < options.size(); i++) {
-            var option = options.get(i);
-            var steps = option.steps();
-            for (int j = 0; j < steps.size(); j++) {
-                var action = new GAction(steps.get(j));
-                if (j == 0) {
-                    action.expect("started", false);
-                    action.result("started", true);
-                } else action.expect(i+":"+(j-1), true);
-                if (j+1 == steps.size()) {
-                    action.result("done", true);
-                    selected.put(action, option.value());
-                } else {
-                    action.result(i+":"+j, true);
-                    if (j > 0) action.result(i+":"+(j-1), false);
-                }
-                action.cost(j == 0 ? (int) Math.round(1000*(10+option.cost()))-steps.size()+1 : 1);
-                planner.addAction(action);
-            }
-        }
-        var result = planner.plan();
-        if (!result.hasGoal() || result.actionSize() == 0) throw new IllegalStateException("No plan");
-        return selected.get(result.actionAt(result.actionSize()-1));
-    }
-
-    private static double loss(double p) { return -Math.log(Math.clamp(p, .001, 1)); }
     private static double logit(double p) {
         p = Math.clamp(p, .000001, .999999);
         return Math.log(p/(1-p));

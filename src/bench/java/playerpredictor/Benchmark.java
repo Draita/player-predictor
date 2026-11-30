@@ -1,23 +1,22 @@
-package playerpredictor2;
+package playerpredictor;
 
 import com.google.gson.*;
 import java.io.*;
 import java.nio.file.*;
 import java.util.*;
-import playerpredictor2.PlayerPredictor2.*;
-import playerpredictor2.PlayerPredictor.*;
-import playerpredictor2.Sensors.Snapshot;
+import playerpredictor.PlayerPredictor.*;
+import playerpredictor.Challengers.Arm;
 
 /** Prequential replay. Forecasts are scored and fed back only after maturity. */
-public final class Benchmark2 {
+public final class Benchmark {
     private static final Gson JSON = new GsonBuilder().serializeNulls().create();
     private static final int[] MINUTES = {1, 5, 10, 20, 40};
     /** Per-forecast trace of matured 1 s and 30 s trials, written to timeline.json for the paper figures. */
     private static List<Map<String, Object>> timeline = new ArrayList<>();
-    /** Experiment switches: -Dpp2.continuous=true keeps one predictor across segment gaps (e.g. map changes);
-     *  -Dpp2.pretrain=<recording> first trains that predictor on another recording, unscored. CPU totals are
-     *  not meaningful in these modes because the predictor's counters accumulate across replays. */
-    private static PlayerPredictor2 shared;
+    /** Experiment switches: -Dpp2.continuous=true keeps one lab across segment gaps (e.g. map changes);
+     *  -Dpp2.pretrain=<recording> first trains that lab on another recording, unscored. CPU totals are
+     *  not meaningful in these modes because the lab's counters accumulate across replays. */
+    private static Challengers shared;
     record Frame(Snapshot snapshot, String dimension) {}
     private record Trial(int start, int end, int horizon, boolean scored, List<Prediction> candidates, List<Plan> plans,
                          Forecast[] forecasts) {}
@@ -38,11 +37,11 @@ public final class Benchmark2 {
         List<Curve> curve;
         Map<String, Metric> metrics;
         Map<String, ActionMetric> perAction;
-        final transient int[][] actionCounts = new int[PlayerPredictor2.ALL_ACTIONS.size()][2];
+        final transient int[][] actionCounts = new int[Challengers.ALL_ACTIONS.size()][2];
         final transient int[][] checkpoints = new int[MINUTES.length][5];
         final transient List<Outcome> actions = new ArrayList<>(), visits = new ArrayList<>(),
             sequences = new ArrayList<>(), activities = new ArrayList<>();
-        final transient List<List<Outcome>> classes = PlayerPredictor2.ALL_ACTIONS.subList(1, PlayerPredictor2.ALL_ACTIONS.size())
+        final transient List<List<Outcome>> classes = Challengers.ALL_ACTIONS.subList(1, Challengers.ALL_ACTIONS.size())
             .stream().map(k -> (List<Outcome>) new ArrayList<Outcome>()).toList();
         transient int sequenceCeiling, activityCeiling;
 
@@ -57,12 +56,12 @@ public final class Benchmark2 {
                     .mapToDouble(list -> averagePrecision(list, (int) list.stream().filter(Outcome::hit).count())).average().orElse(Double.NaN);
                 var event = metric(actions, actionActual, actionTruePositive, actionGuess);
                 perAction = new LinkedHashMap<>();
-                for (int i = 1; i < PlayerPredictor2.ALL_ACTIONS.size(); i++) {
+                for (int i = 1; i < Challengers.ALL_ACTIONS.size(); i++) {
                     var list = classes.get(i-1);
                     int actual = (int) list.stream().filter(Outcome::hit).count();
                     int issued = actionCounts[i][0], hits = actionCounts[i][1];
                     var stat = metric(list, actual, hits, issued);
-                    perAction.put(PlayerPredictor2.ALL_ACTIONS.get(i), new ActionMetric(actual, issued, hits,
+                    perAction.put(Challengers.ALL_ACTIONS.get(i), new ActionMetric(actual, issued, hits,
                         stat.precision(), stat.recall(), stat.averagePrecision(), stat.brier(), stat.ece()));
                 }
                 metrics = Map.of("action", new Metric(event.precision(), event.recall(), Double.isNaN(ap) ? null : ap,
@@ -83,7 +82,7 @@ public final class Benchmark2 {
         String pretrain = System.getProperty("pp2.pretrain");
         boolean continuous = Boolean.getBoolean("pp2.continuous") || pretrain != null;
         if (pretrain != null) {
-            shared = new PlayerPredictor2(true);
+            shared = new Challengers();
             var frames = read(Path.of(pretrain));
             for (int from = 0, to = 1; from < frames.size(); from = to++) {
                 while (to < frames.size() && contiguous(frames.get(to-1), frames.get(to))) to++;
@@ -96,7 +95,7 @@ public final class Benchmark2 {
         }
         for (int i = 4; i < args.length; i++) {
             var recording = Path.of(args[i]);
-            if (continuous && pretrain == null) shared = new PlayerPredictor2(true);
+            if (continuous && pretrain == null) shared = new Challengers();
             var scores = emptyScores();
             var traces = new ArrayList<Map<String, Object>>();
             var cpuMs = new EnumMap<Arm, Double>(Arm.class);
@@ -138,7 +137,7 @@ public final class Benchmark2 {
 
     private static TreeMap<Integer, Map<Arm, Score>> emptyScores() {
         var scores = new TreeMap<Integer, Map<Arm, Score>>();
-        for (int h : PlayerPredictor2.HORIZONS) {
+        for (int h : PlayerPredictor.HORIZONS) {
             var perArm = new EnumMap<Arm, Score>(Arm.class);
             for (var arm : Arm.values()) perArm.put(arm, new Score());
             scores.put(h, perArm);
@@ -148,16 +147,16 @@ public final class Benchmark2 {
 
     private static long[] replay(List<Frame> frames, Map<Integer, Map<Arm, Score>> scores,
                                  List<Map<String, Object>> traces, Map<Arm, Double> cpuMs, boolean sparse) {
-        var predictor = shared != null ? shared : new PlayerPredictor2(true);
+        var lab = shared != null ? shared : new Challengers();
         var pending = new PriorityQueue<Trial>(Comparator.comparingInt(Trial::end)
             .thenComparingInt(Trial::start).thenComparingInt(Trial::horizon));
         var buffered = new ArrayList<String>();
         long updateNs = 0, baseUpdateNs = 0, updates = 0;
-        long[][] decisionCpu = new long[PlayerPredictor2.HORIZONS.size()][Arm.values().length];
+        long[][] decisionCpu = new long[PlayerPredictor.HORIZONS.size()][Arm.values().length];
         for (int i = 0; i < frames.size(); i++) {
             Snapshot s = frames.get(i).snapshot();
             while (!pending.isEmpty() && pending.peek().end() == i)
-                mature(predictor, frames, pending.remove(), scores, traces, sparse);
+                mature(lab, frames, pending.remove(), scores, traces, sparse);
             if (visible(i, sparse)) buffered.addAll(s.actions());
             if (i % 2 != 0 || !visible(i, sparse)) continue;
             var facts = new HashMap<>(s.facts());
@@ -169,34 +168,34 @@ public final class Benchmark2 {
                 buffered, s.gaze(), sparse ? null : s.raycast());
             buffered.clear();
             long started = System.nanoTime();
-            var view = predictor.observe(observed);
+            var view = lab.observe(observed);
             updateNs += System.nanoTime()-started;
             baseUpdateNs += view.learningMicros()*1000;
             updates++;
-            for (int index = 0; index < PlayerPredictor2.HORIZONS.size(); index++) {
-                int h = PlayerPredictor2.HORIZONS.get(index);
+            for (int index = 0; index < PlayerPredictor.HORIZONS.size(); index++) {
+                int h = PlayerPredictor.HORIZONS.get(index);
                 int end = i+2*h;
                 boolean scored = i % (2*h) == 0;
                 if (end >= frames.size() || (!scored && i % 10 != 0)) continue;
-                var candidates = h == 1 ? List.<Prediction>of() : PlayerPredictor2.visits(view, h);
+                var candidates = h == 1 ? List.<Prediction>of() : PlayerPredictor.visits(view, h);
                 var plans = !scored || h == 1 ? List.<Plan>of() : view.plans().stream()
                     .filter(p -> p.horizonSeconds() == h && !p.actions().isEmpty()).toList();
                 var forecasts = new Forecast[Arm.values().length];
                 if (scored) {
                     for (var arm : Arm.values()) {
                         started = System.nanoTime();
-                        long cpuStart = PlayerPredictor2.cpu();
-                        forecasts[arm.ordinal()] = predictor.forecast(view, h, arm, candidates);
-                        decisionCpu[index][arm.ordinal()] += PlayerPredictor2.cpu()-cpuStart;
+                        long cpuStart = PlayerPredictor.cpu();
+                        forecasts[arm.ordinal()] = lab.forecast(view, h, arm, candidates);
+                        decisionCpu[index][arm.ordinal()] += PlayerPredictor.cpu()-cpuStart;
                         scores.get(h).get(arm).inferenceNs += System.nanoTime()-started;
                     }
                     if (i % 600 == 0 && traces.size() < 140) {
                         var odds = new LinkedHashMap<String, Double>();
-                        for (int k = 0; k < PlayerPredictor2.ACTIONS.size(); k++)
-                            odds.put(PlayerPredictor2.ACTIONS.get(k), predictor.actions.odds[1][k]);
+                        for (int k = 0; k < PlayerPredictor.ACTIONS.size(); k++)
+                            odds.put(PlayerPredictor.ACTIONS.get(k), lab.actions.odds[1][k]);
                         traces.add(Map.of("tick", s.tick(), "seconds", h, "actionOdds", odds,
-                            "statePosterior", predictor.lab.states(), "moveProbability", predictor.lab.move(),
-                            "interactionProbability", predictor.lab.interact(), "forecast", forecasts[Arm.PROTECTED.ordinal()],
+                            "statePosterior", lab.states(), "moveProbability", lab.move(),
+                            "interactionProbability", lab.interact(), "forecast", forecasts[Arm.PROTECTED.ordinal()],
                             "candidates", candidates.size(), "original", forecasts[Arm.ORIGINAL.ordinal()],
                             "expanded", forecasts[Arm.WIDE.ordinal()]));
                     }
@@ -206,12 +205,12 @@ public final class Benchmark2 {
         }
         if (!pending.isEmpty()) throw new IllegalStateException("Unresolved forecast");
         for (var arm : Arm.values()) {
-            long shared = predictor.sharedCpu(arm);
-            double allocated = shared/1000./PlayerPredictor2.HORIZONS.size();
+            long shared = lab.sharedCpu(arm);
+            double allocated = shared/1000./PlayerPredictor.HORIZONS.size();
             double total = shared/1e6;
-            for (int i = 0; i < PlayerPredictor2.HORIZONS.size(); i++) {
+            for (int i = 0; i < PlayerPredictor.HORIZONS.size(); i++) {
                 long decision = decisionCpu[i][arm.ordinal()];
-                scores.get(PlayerPredictor2.HORIZONS.get(i)).get(arm).cpuUs += allocated+decision/1000.;
+                scores.get(PlayerPredictor.HORIZONS.get(i)).get(arm).cpuUs += allocated+decision/1000.;
                 total += decision/1e6;
             }
             cpuMs.merge(arm, total, Double::sum);
@@ -219,11 +218,11 @@ public final class Benchmark2 {
         return new long[]{updateNs, baseUpdateNs, updates};
     }
 
-    private static void mature(PlayerPredictor2 predictor, List<Frame> frames, Trial trial,
+    private static void mature(Challengers lab, List<Frame> frames, Trial trial,
                                Map<Integer, Map<Arm, Score>> scores, List<Map<String, Object>> traces, boolean sparse) {
         Snapshot end = frames.get(trial.end()).snapshot();
-        Cell origin = PlayerPredictor.position(frames.get(trial.start()).snapshot());
-        Cell endpoint = PlayerPredictor.position(end);
+        Cell origin = RuleLearner.position(frames.get(trial.start()).snapshot());
+        Cell endpoint = RuleLearner.position(end);
         var visited = new HashSet<Cell>();
         var observedVisits = new HashSet<Cell>();
         var events = new ArrayList<String>();
@@ -231,27 +230,27 @@ public final class Benchmark2 {
         var interactions = new ArrayList<String>();
         for (int j = trial.start()+1; j <= trial.end(); j++) {
             var now = frames.get(j).snapshot();
-            Cell cell = PlayerPredictor.position(now);
+            Cell cell = RuleLearner.position(now);
             if (!origin.equals(cell)) {
                 visited.add(cell);
                 if (j % 2 == 0 && visible(j, sparse)) observedVisits.add(cell);
             }
             if (trial.scored()) {
-                var recorded = PlayerPredictor.events(now, frames.get(j-1).snapshot());
+                var recorded = RuleLearner.events(now, frames.get(j-1).snapshot());
                 events.addAll(recorded);
                 if (!sparse) observedEvents.addAll(recorded);
                 else if (visible(j, true)) now.actions().forEach(a -> observedEvents.add("action:"+a));
                 interactions.addAll(now.actions());
             }
         }
-        predictor.lab.mature(trial.horizon(), end.tick(), trial.candidates(), observedVisits);
+        lab.mature(trial.horizon(), end.tick(), trial.candidates(), observedVisits);
         if (!trial.scored()) return;
         var activityExamples = new HashMap<String, Plan>();
         for (var p : trial.plans()) if (!p.observedEffect().startsWith("action:"))
             activityExamples.merge(p.observedEffect(), p, (a,b) -> a.probability() >= b.probability() ? a : b);
-        predictor.lab.matureActivities(trial.horizon(), end.tick(), activityExamples, p -> planHit(observedEvents, p, true));
-        String actual = PlayerPredictor2.ALL_ACTIONS.get(PlayerPredictor2.wideAction(interactions));
-        String legacyActual = PlayerPredictor2.ACTIONS.get(PlayerPredictor2.firstAction(interactions));
+        lab.matureActivities(trial.horizon(), end.tick(), activityExamples, p -> planHit(observedEvents, p, true));
+        String actual = Challengers.ALL_ACTIONS.get(Challengers.wideAction(interactions));
+        String legacyActual = PlayerPredictor.ACTIONS.get(PlayerPredictor.firstAction(interactions));
         boolean ceiling = trial.candidates().stream().anyMatch(p -> visited.contains(p.destination()));
         boolean sequencePossible = trial.plans().stream().anyMatch(p -> p.actions().size() >= 2 && planHit(events, p, false));
         boolean activityPossible = trial.plans().stream().anyMatch(p -> !p.observedEffect().startsWith("action:") && planHit(events, p, true));
@@ -275,8 +274,8 @@ public final class Benchmark2 {
                 totals.actionActual += !"none".equals(actual) ? 1 : 0;
                 totals.actionTruePositive += !"none".equals(actual) && actual.equals(f.action()) ? 1 : 0;
                 totals.actions.add(new Outcome(1-f.actionProbabilities()[0], !"none".equals(actual)));
-                for (int k = 1; k < PlayerPredictor2.ALL_ACTIONS.size(); k++) {
-                    String label = PlayerPredictor2.ALL_ACTIONS.get(k);
+                for (int k = 1; k < Challengers.ALL_ACTIONS.size(); k++) {
+                    String label = Challengers.ALL_ACTIONS.get(k);
                     boolean hit = actual.equals(label), issued = label.equals(f.action());
                     totals.classes.get(k-1).add(new Outcome(k < f.actionProbabilities().length ? f.actionProbabilities()[k] : 0, hit));
                     if (issued) totals.actionCounts[k][0]++;
@@ -286,14 +285,14 @@ public final class Benchmark2 {
             if (arm.gated()) {
                 boolean observedVisit = original.visit() != null && observedVisits.contains(original.visit().destination());
                 if (f.visitChallenge() != null) {
-                    predictor.lab.compare(trial.horizon(), arm, false, observedVisits.contains(f.visitChallenge().destination()), observedVisit);
+                    lab.compare(trial.horizon(), arm, false, observedVisits.contains(f.visitChallenge().destination()), observedVisit);
                     boolean hit = visited.contains(f.visitChallenge().destination());
                     boolean base = original.visit() != null && visited.contains(original.visit().destination());
                     if (hit && !base) totals.visitChallengeWins++;
                     if (!hit && base) totals.visitChallengeLosses++;
                 }
                 if (f.activityChallenge() != null) {
-                    predictor.lab.compare(trial.horizon(), arm, true, planHit(observedEvents, f.activityChallenge(), true),
+                    lab.compare(trial.horizon(), arm, true, planHit(observedEvents, f.activityChallenge(), true),
                         planHit(observedEvents, original.activity(), true));
                     boolean hit = planHit(events, f.activityChallenge(), true);
                     if (hit && !originalActivity) totals.activityChallengeWins++;
