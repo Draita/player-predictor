@@ -27,8 +27,8 @@ dependencies {
 }
 ```
 
-If your platform bundles dependencies into one file (a shaded or "fat" mod jar), MOA's GPL-3.0 then applies to
-what you distribute. The other option is to have players install MOA separately.
+If your platform bundles dependencies into one file (a shaded or "fat" mod jar), MOA's GPL-3.0 applies to
+what you distribute. Otherwise, have players install MOA separately.
 
 ## 2. The loop
 
@@ -98,8 +98,8 @@ Pass every event of the second, for example `List.of("break", "break")`. Other e
 learner uses them as conditions and learns to forecast them in `sequence()` and `activity()`. An empty list
 means the player did nothing.
 
-Only pass what a character in the world could plausibly know. The point is a character that reads the
-player, not one that cheats.
+Only pass what a character in the world could know. The goal is a character that reads the player without
+cheating.
 
 ## 4. Reading the forecast
 
@@ -122,8 +122,8 @@ player, not one that cheats.
 - `technique()` says which method proposed it: `gaze`, `return`, `familiar`, `opening` and others.
 - `support()` is how many past cases back it up. Treat low numbers with caution.
 
-The action model and place forecasts are not certain. Next-second actions were right 78 % of the time when
-predicted on unseen sessions. Place forecasts were right 6–46 % of the time, depending on the horizon. Use
+Neither forecast is reliable enough to follow blindly. On unseen sessions, next-second action predictions
+were right 78 % of the time. Place forecasts were right 6–46 % of the time, depending on the horizon. Use
 them as hints that change a character's odds, not as triggers it must follow.
 
 ## 5. Optional: terrain awareness
@@ -198,4 +198,4 @@ public class Watcher {
 }
 ```
 
-This example was compiled and run against the release jar with only MOA on the classpath.
+This example compiles and runs against the release jar with only MOA on the classpath.

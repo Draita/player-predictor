@@ -17,8 +17,8 @@ characters that should anticipate the player instead of only reacting. The curre
 
 - It starts with no knowledge of the player and learns from them once per second while they play. There is
   no training phase.
-- It only uses things a character in the world could plausibly notice: position, where the player looks, how they move and what
-  they just did.
+- It only uses what a character in the world could notice: position, where the player looks, how they move
+  and what they just did.
 - **Next action** (nothing, attack, break, place, use): a 5-tree
   [Adaptive Random Forest](https://moa.cms.waikato.ac.nz/) reads 11 simple signals (speed, vertical movement,
   head turns, sprinting, sneaking, last action). Its scores are blended 80/20 with the older rule system, and
@@ -72,12 +72,12 @@ future information leaks in.
 | Sparse (3 snapshots per 15 s) | 2 607 | 444 |
 
 The sparse setting also hides the inventory and held item, which is closer to what a character in the world
-would actually notice. PP2 runs alongside 19 other setups (the older version, a single decision tree, a hidden Markov model,
-Bayesian counts, other forest settings) on the same data in the same pass.
+would actually notice. PP2 runs alongside 19 other setups (the older version, a single decision tree, a
+hidden Markov model, Bayesian counts, other forest settings) on the same data in the same pass.
 
 **About the numbers.** In 70 to 87 % of seconds the player does nothing, so always guessing "nothing"
-already gets about 85 % accuracy. That's why the results use **precision** (when it predicts an action, how often it's
-right), **recall** (how many of the real actions it saw coming) and **F1**, which combines the two (1.0 is
+already gets about 85 % accuracy. So the results use **precision** (when it predicts an action, how often
+it's right), **recall** (how many of the real actions it saw coming) and **F1**, which combines the two (1.0 is
 perfect).
 
 ## Results
@@ -134,7 +134,7 @@ difference comes from:
   second can never predict that.
 - It also calls bursts over too early sometimes: 33 % of continuing seconds on development data and 8 % on
   holdout.
-- Neither approach predicts when a burst starts yet, which is the most useful thing a game character could know.
+- Neither one predicts when a burst starts yet, and that's what a game character would most want to know.
 
 ### Learning speed
 
@@ -152,18 +152,18 @@ guess came after 16 seconds, and it reached F1 ≈ 0.7 within 10 minutes. After 
 ![Predicted vs observed chance of an action](docs/calibration.png)
 
 PP2's curve stays closest to the diagonal: when it gives a 30 % chance of an action, one follows roughly
-30 % of the time. It has the lowest Brier score (squared error of the probabilities, lower is better) and calibration error of the
-models with a full probability output: 0.048 and 0.023 on holdout, against 0.063 and 0.039 for the hidden
+30 % of the time. Of the models that output full probabilities, it has the lowest Brier score (squared error
+of the probabilities, lower is better) and calibration error: 0.048 and 0.023 on holdout, against 0.063 and 0.039 for the hidden
 Markov model and 0.094 and 0.091 for the version 1 rule system. The single decision tree is badly
-overconfident (0.38 and 0.55). So the probabilities can be used directly as odds, not only the top pick.
+overconfident (0.38 and 0.55). You can use PP2's probabilities as odds, not just its top pick.
 
 ### Cost
 
 ![Update time and cost per model](docs/cost.png)
 
 PP2 adds 0.1–0.3 ms per update on one CPU core, on top of the shared spatial part, which is under 1 % of a
-50 ms game tick (20 updates per second). The other forest settings cost more on three of the four datasets and scored lower on all
-four. The left chart is the benchmark running all 20 setups at once (4–7 ms per observation). Timings vary
+50 ms game tick (20 updates per second). The other forest settings cost more on three of the four datasets
+and scored lower on all four. The left chart is the benchmark running all 20 setups at once (4–7 ms per observation). Timings vary
 between runs on the same machine, so read them as rough numbers.
 
 ### Where the player will be
@@ -172,7 +172,7 @@ between runs on the same machine, so read them as rough numbers.
 
 Place forecasts get better the further ahead they look: 6–20 % correct at 5 s, about 30–46 % at 2–5 minutes,
 because players keep going back to familiar places. The dotted lines show what a perfect re-ranking of the
-proposed areas would get, so there is a lot of room left.
+proposed areas would get. There's a lot of room left.
 
 ![Where the player is h seconds later](docs/position.png)
 
@@ -252,14 +252,13 @@ repositories { maven { url 'https://jitpack.io' } }
 dependencies { implementation 'com.github.Draita:player-predictor:v3.0.0' }
 ```
 
-**Adding it to your own game or mod:** see the [integration guide](docs/USAGE.md). It covers what to feed it
-every second, how to read the forecasts, optional terrain awareness, and includes a full example.
+To add it to your own game or mod, see the [integration guide](docs/USAGE.md). It explains what to pass in
+each second and how to read the forecasts, and ends with a full example.
 
 ## Running it
 
-Needs JDK 21+ and Python 3 with `matplotlib`. The library itself builds with Gradle:
-`./gradlew build` compiles it and runs the unit tests. The recordings are personal gameplay data, so they aren't in
-this repository. The numbers behind the figures are in [`docs/results.json`](docs/results.json).
+You need JDK 21+ and Python 3 with `matplotlib`. The library builds with Gradle: `./gradlew build` compiles
+it and runs the unit tests. The recordings are personal gameplay data, so they aren't in this repository. The numbers behind the figures are in [`docs/results.json`](docs/results.json).
 
 ```powershell
 ./run.ps1 -Test                                     # unit tests (same as ./gradlew test)
