@@ -6,10 +6,13 @@ Usage (from the repository root, after running the benchmark):
 Reads  build/<mode>/<observations>/benchmark.json (+ timeline.json)
 Writes docs/results.json and docs/*.png|*.gif
 
+Set PP2_FIGURE_PREFIX=pos- to read build/pos-<mode>/<observations> instead (test runs).
+
 Recording file names are replaced by neutral ids (dev-A, holdout-B, ...), so the
 committed summary contains only aggregate metrics.
 """
 import json
+import os
 from pathlib import Path
 
 import matplotlib
@@ -19,6 +22,7 @@ from matplotlib.animation import FuncAnimation, PillowWriter
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
+PREFIX = os.environ.get("PP2_FIGURE_PREFIX", "")
 FIG = ROOT / "docs"
 FIG.mkdir(parents=True, exist_ok=True)
 
@@ -46,8 +50,12 @@ plt.rcParams.update({
 })
 
 
+def run_dir(ds):
+    return BUILD / (PREFIX + ds)
+
+
 def load(ds):
-    path = BUILD / ds / "benchmark.json"
+    path = run_dir(ds) / "benchmark.json"
     return json.loads(path.read_text()) if path.exists() else None
 
 
@@ -225,7 +233,7 @@ CURVE_ARMS = ["PERSIST", "PROTECTED", "MOA", "ORIGINAL"]
 
 def timelines(ds):
     """Per-session contiguous replay segments (the predictor restarts empty at every recording gap)."""
-    path = BUILD / ds / "timeline.json"
+    path = run_dir(ds) / "timeline.json"
     if not path.exists():
         return None
     out = []
@@ -424,8 +432,94 @@ def anim_forecast(rows, h30):
     plt.close(fig)
 
 
+CAL_ARMS = ["ORIGINAL", "MOA", "JAHMM", "PROTECTED"]
+CAL_DATASETS = ["holdout/dense", "development/dense"]
+POS_HORIZONS = ["5", "15", "30", "60", "120", "300"]
+
+
+def calibration(ds):
+    """Brier score and expected calibration error (10 equal bins) of P(any action next second) = 1 - P(none)."""
+    path = run_dir(ds) / "timeline.json"
+    if not path.exists():
+        return None
+    rows = [r for session in json.loads(path.read_text()).values() for r in session if r["h"] == 1]
+    observed = [r["actual"] != "none" for r in rows]
+    out = {}
+    for arm in CAL_ARMS:
+        pred = [1 - r[arm][0] for r in rows]
+        bins = [[] for _ in range(10)]
+        for p, y in zip(pred, observed):
+            bins[min(9, int(p * 10))].append((p, y))
+        n = len(rows)
+        ece, reliability = 0.0, []
+        for b in filter(None, bins):
+            mean_p, mean_y = sum(p for p, _ in b) / len(b), sum(y for _, y in b) / len(b)
+            ece += len(b) / n * abs(mean_p - mean_y)
+            reliability.append([mean_p, mean_y, len(b)])
+        out[arm] = {"brier": sum((p - y) ** 2 for p, y in zip(pred, observed)) / n, "ece": ece,
+                    "reliability": reliability}
+    return out
+
+
+def position(ds):
+    """Share of scored forecasts where the player is inside the predicted 8x4x8 area h seconds later.
+
+    PP2 = top visit forecast of the default model (a missing forecast counts as a miss); stays put = the
+    area the player is in now. Coverage = share of forecasts that name an area at all.
+    """
+    data = load(ds)
+    if not data:
+        return None
+    out = {}
+    for h in POS_HORIZONS:
+        n = pp2 = issued = stay = 0
+        for s in data["sessions"].values():
+            v = s["scores"][h]["PROTECTED"]
+            n += v["n"]; pp2 += v["endpointHits"]; issued += v["visitIssued"]; stay += v["stayHits"]
+        out[h] = {"trials": n, "pp2": pp2 / n, "pp2Coverage": issued / n, "stays": stay / n}
+    return out
+
+
+def fig_calibration(results):
+    fig, axes = plt.subplots(1, len(results), figsize=(5.8 * len(results), 4.8), squeeze=False)
+    for ax, (ds, res) in zip(axes[0], results.items()):
+        ax.plot([0, 1], [0, 1], ls="--", lw=1.2, color=INK2, label="Perfect calibration")
+        for arm in CAL_ARMS:
+            rel = res[arm]["reliability"]
+            ax.plot([r[0] for r in rel], [r[1] for r in rel], marker="o", markersize=6, color=COLOR[arm],
+                    markeredgecolor=SURFACE, label=f"{ARMS[arm]}: Brier {res[arm]['brier']:.3f}, ECE {res[arm]['ece']:.3f}")
+        ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.set_aspect("equal")
+        ax.set_xlabel("Predicted chance of an action next second"); ax.set_ylabel("Observed share of seconds with an action")
+        ax.set_title(LABEL[ds], fontsize=11)
+        ax.legend(loc="upper left", fontsize=7.5)
+    fig.suptitle("Calibration: predicted vs observed chance of an action", x=.01, ha="left", fontweight="bold")
+    fig.tight_layout()
+    save(fig, "calibration.png")
+
+
+def fig_position(results):
+    fig, axes = plt.subplots(1, len(results), figsize=(6.4 * len(results), 4.2), squeeze=False)
+    for ax, (ds, pos) in zip(axes[0], results.items()):
+        for j, (key, color, name) in enumerate([("pp2", BLUE, "PP2 (top visit forecast)"),
+                                                ("stays", BASE, "Staying put (current area)")]):
+            vals = [pos[h][key] for h in POS_HORIZONS]
+            xs = [i + (j - .5) * .36 for i in range(len(POS_HORIZONS))]
+            ax.bar(xs, vals, width=.34, color=color, edgecolor=SURFACE, linewidth=2, label=name)
+            for x, v in zip(xs, vals):
+                ax.text(x, v + .012, f"{v:.0%}", ha="center", fontsize=8, color=INK2)
+        ax.set_xticks(range(len(POS_HORIZONS)), [f"{h} s\nPP2 covers {pos[h]['pp2Coverage']:.0%}" for h in POS_HORIZONS],
+                      fontsize=8)
+        ax.set_ylim(0, 1.12); ax.grid(axis="x", visible=False)
+        ax.set_ylabel("Share inside the predicted 8x4x8 area"); ax.set_xlabel("Seconds ahead")
+        ax.set_title(f"{LABEL[ds]}: player inside the area", fontsize=11)
+        ax.legend(loc="upper right", fontsize=8)
+    fig.suptitle("Where the player is h seconds later: PP2 vs staying put", x=.01, ha="left", fontweight="bold")
+    fig.tight_layout()
+    save(fig, "position.png")
+
+
 if __name__ == "__main__":
-    if not any((BUILD / ds / "benchmark.json").exists() for ds in DATASETS):
+    if not any((run_dir(ds) / "benchmark.json").exists() for ds in DATASETS):
         raise SystemExit("No benchmark output under build/. Run ./run.ps1 first (see README, Reproduce).")
     summary = summarize()
     fig_f1(summary); fig_pr(summary); fig_cost(summary); fig_horizon(summary)
@@ -435,6 +529,13 @@ if __name__ == "__main__":
             summary[ds]["persistence"] = r
         (FIG / "results.json").write_text(json.dumps(summary, indent=2))
         fig_persistence(pers)
+    dense = [ds for ds in CAL_DATASETS if ds in summary]
+    for ds in dense:
+        summary[ds]["calibration"] = calibration(ds)
+        summary[ds]["position"] = position(ds)
+    (FIG / "results.json").write_text(json.dumps(summary, indent=2))
+    fig_calibration({ds: summary[ds]["calibration"] for ds in dense})
+    fig_position({ds: summary[ds]["position"] for ds in dense})
     tl = timelines("development/dense")
     if tl:
         sess = max(tl, key=lambda s: max(map(len, s["segments"])))

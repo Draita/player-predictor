@@ -18,18 +18,19 @@ public final class Benchmark2 {
      *  -Dpp2.pretrain=<recording> first trains that predictor on another recording, unscored. CPU totals are
      *  not meaningful in these modes because the predictor's counters accumulate across replays. */
     private static PlayerPredictor2 shared;
-    private record Frame(Snapshot snapshot, String dimension) {}
+    record Frame(Snapshot snapshot, String dimension) {}
     private record Trial(int start, int end, int horizon, boolean scored, List<Prediction> candidates, List<Plan> plans,
                          Forecast[] forecasts) {}
-    private record Outcome(double p, boolean hit) {}
+    record Outcome(double p, boolean hit) {}
     private record Curve(int minutes, int n, int hits, int visitHits, int sequenceHits, int activityHits) {}
-    private record Metric(Double precision, Double recall, Double averagePrecision, Double brier, Double ece,
+    record Metric(Double precision, Double recall, Double averagePrecision, Double brier, Double ece,
                           int positives, int scores) {}
     private record ActionMetric(int actual, int issued, int hits, Double precision, Double recall,
                                 Double averagePrecision, Double brier, Double ece) {}
     private static final class Score {
         int n, actionHits, legacyActionHits, actionGuess, actionActual, actionTruePositive, visitIssued, visitHits, ceiling, endpointHits;
         int sequenceIssued, sequenceHits, activityIssued, activityHits;
+        int stayHits; // "stays put" position baseline: origin area is still the area h seconds later
         int sequenceWins, sequenceLosses, activityWins, activityLosses, sequenceSwitches, activitySwitches;
         int visitChallengeWins, visitChallengeLosses, activityChallengeWins, activityChallengeLosses;
         long inferenceNs;
@@ -177,7 +178,7 @@ public final class Benchmark2 {
                 int end = i+2*h;
                 boolean scored = i % (2*h) == 0;
                 if (end >= frames.size() || (!scored && i % 10 != 0)) continue;
-                var candidates = h == 1 ? List.<Prediction>of() : predictor.visits(view, h);
+                var candidates = h == 1 ? List.<Prediction>of() : PlayerPredictor2.visits(view, h);
                 var plans = !scored || h == 1 ? List.<Plan>of() : view.plans().stream()
                     .filter(p -> p.horizonSeconds() == h && !p.actions().isEmpty()).toList();
                 var forecasts = new Forecast[Arm.values().length];
@@ -192,10 +193,10 @@ public final class Benchmark2 {
                     if (i % 600 == 0 && traces.size() < 140) {
                         var odds = new LinkedHashMap<String, Double>();
                         for (int k = 0; k < PlayerPredictor2.ACTIONS.size(); k++)
-                            odds.put(PlayerPredictor2.ACTIONS.get(k), predictor.odds[1][k]);
+                            odds.put(PlayerPredictor2.ACTIONS.get(k), predictor.actions.odds[1][k]);
                         traces.add(Map.of("tick", s.tick(), "seconds", h, "actionOdds", odds,
-                            "statePosterior", predictor.states(), "moveProbability", predictor.move(),
-                            "interactionProbability", predictor.interact(), "forecast", forecasts[Arm.PROTECTED.ordinal()],
+                            "statePosterior", predictor.lab.states(), "moveProbability", predictor.lab.move(),
+                            "interactionProbability", predictor.lab.interact(), "forecast", forecasts[Arm.PROTECTED.ordinal()],
                             "candidates", candidates.size(), "original", forecasts[Arm.ORIGINAL.ordinal()],
                             "expanded", forecasts[Arm.WIDE.ordinal()]));
                     }
@@ -205,13 +206,7 @@ public final class Benchmark2 {
         }
         if (!pending.isEmpty()) throw new IllegalStateException("Unresolved forecast");
         for (var arm : Arm.values()) {
-            long shared = predictor.originalCpu;
-            if (arm.usesMoa() || arm.hmm() >= 0 || arm.wide()) shared += predictor.featureCpu;
-            if (arm.wide()) shared += predictor.wideCpu[arm == Arm.FAST ? 1 : 0];
-            if (arm.usesMoa()) shared += predictor.modelCpu[arm.forest() ? 1 : 0];
-            if (arm.hmm() >= 0) shared += predictor.hmmCpu[arm.hmm()];
-            if (arm.bayes() >= 0) shared += predictor.bayesCpu[arm.bayes()];
-            if (arm == Arm.VISIT_BAYES) shared += predictor.activityBayesCpu;
+            long shared = predictor.sharedCpu(arm);
             double allocated = shared/1000./PlayerPredictor2.HORIZONS.size();
             double total = shared/1e6;
             for (int i = 0; i < PlayerPredictor2.HORIZONS.size(); i++) {
@@ -249,12 +244,12 @@ public final class Benchmark2 {
                 interactions.addAll(now.actions());
             }
         }
-        predictor.mature(trial.horizon(), end.tick(), trial.candidates(), observedVisits);
+        predictor.lab.mature(trial.horizon(), end.tick(), trial.candidates(), observedVisits);
         if (!trial.scored()) return;
         var activityExamples = new HashMap<String, Plan>();
         for (var p : trial.plans()) if (!p.observedEffect().startsWith("action:"))
             activityExamples.merge(p.observedEffect(), p, (a,b) -> a.probability() >= b.probability() ? a : b);
-        predictor.matureActivities(trial.horizon(), end.tick(), activityExamples, p -> planHit(observedEvents, p, true));
+        predictor.lab.matureActivities(trial.horizon(), end.tick(), activityExamples, p -> planHit(observedEvents, p, true));
         String actual = PlayerPredictor2.ALL_ACTIONS.get(PlayerPredictor2.wideAction(interactions));
         String legacyActual = PlayerPredictor2.ACTIONS.get(PlayerPredictor2.firstAction(interactions));
         boolean ceiling = trial.candidates().stream().anyMatch(p -> visited.contains(p.destination()));
@@ -266,6 +261,7 @@ public final class Benchmark2 {
             var f = trial.forecasts()[arm.ordinal()];
             var totals = scores.get(trial.horizon()).get(arm);
             totals.n++;
+            totals.stayHits += origin.equals(endpoint) ? 1 : 0;
             totals.ceiling += ceiling ? 1 : 0;
             totals.sequenceCeiling += sequencePossible ? 1 : 0;
             totals.activityCeiling += activityPossible ? 1 : 0;
@@ -290,14 +286,14 @@ public final class Benchmark2 {
             if (arm.gated()) {
                 boolean observedVisit = original.visit() != null && observedVisits.contains(original.visit().destination());
                 if (f.visitChallenge() != null) {
-                    predictor.compare(trial.horizon(), arm, false, observedVisits.contains(f.visitChallenge().destination()), observedVisit);
+                    predictor.lab.compare(trial.horizon(), arm, false, observedVisits.contains(f.visitChallenge().destination()), observedVisit);
                     boolean hit = visited.contains(f.visitChallenge().destination());
                     boolean base = original.visit() != null && visited.contains(original.visit().destination());
                     if (hit && !base) totals.visitChallengeWins++;
                     if (!hit && base) totals.visitChallengeLosses++;
                 }
                 if (f.activityChallenge() != null) {
-                    predictor.compare(trial.horizon(), arm, true, planHit(observedEvents, f.activityChallenge(), true),
+                    predictor.lab.compare(trial.horizon(), arm, true, planHit(observedEvents, f.activityChallenge(), true),
                         planHit(observedEvents, original.activity(), true));
                     boolean hit = planHit(events, f.activityChallenge(), true);
                     if (hit && !originalActivity) totals.activityChallengeWins++;
@@ -373,9 +369,9 @@ public final class Benchmark2 {
         return matches(events, pattern);
     }
 
-    private static Double ratio(int n, int d) { return d == 0 ? null : (double) n/d; }
+    static Double ratio(int n, int d) { return d == 0 ? null : (double) n/d; }
 
-    private static Metric metric(List<Outcome> values, int positives, int hits, int issued) {
+    static Metric metric(List<Outcome> values, int positives, int hits, int issued) {
         double brier = 0;
         double[] bins = new double[10];
         for (var result : values) {
@@ -405,13 +401,13 @@ public final class Benchmark2 {
         return ap/positives;
     }
 
-    private static boolean matches(List<String> observed, List<String> pattern) {
+    static boolean matches(List<String> observed, List<String> pattern) {
         int at = 0;
         for (String event : observed) if (event.equals(pattern.get(at)) && ++at == pattern.size()) return true;
         return false;
     }
 
-    private static boolean contiguous(Frame a, Frame b) {
+    static boolean contiguous(Frame a, Frame b) {
         return a.dimension().equals(b.dimension()) && b.snapshot().tick()-a.snapshot().tick() == 10;
     }
 

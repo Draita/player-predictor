@@ -6,16 +6,23 @@ forecasts.
 
 ## 1. Add the jar
 
-Download [`player-predictor-2.0.0.jar`](https://github.com/Draita/player-predictor/releases/latest) and
+Download [`player-predictor-2.1.0.jar`](https://github.com/Draita/player-predictor/releases/latest) and
 [MOA 2019.05.0](https://repo.maven.apache.org/maven2/nz/ac/waikato/cms/moa/moa/2019.05.0/moa-2019.05.0.jar).
 Both need to be on the classpath at runtime. Java 21 or newer is required. Gson is only used by the benchmark,
 so you don't need it.
 
-Gradle:
+Gradle, through [JitPack](https://jitpack.io/#Draita/player-predictor) (pulls in MOA automatically):
+
+```groovy
+repositories { mavenCentral(); maven { url 'https://jitpack.io' } }
+dependencies { implementation 'com.github.Draita:player-predictor:v2.1.0' }
+```
+
+Or with the downloaded jar:
 
 ```groovy
 dependencies {
-    implementation files('libs/player-predictor-2.0.0.jar')
+    implementation files('libs/player-predictor-2.1.0.jar')
     implementation 'nz.ac.waikato.cms.moa:moa:2019.05.0'
 }
 ```

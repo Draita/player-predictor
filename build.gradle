@@ -1,0 +1,107 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+group = 'com.github.Draita'
+version = '2.1.0'
+
+// Build output goes to build/gradle so build/ can also hold run.ps1 outputs and fetched sources.
+layout.buildDirectory = file('build/gradle')
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// JGOAP and Jahmm are not on Maven Central; compile them from the commits run.ps1 pins.
+def thirdParty = [
+    jgoap: [url: 'https://github.com/fdefelici/jgoap.git', rev: '1e9fec3591216130520766948d16e3c5a8430d0d'],
+    jahmm: [url: 'https://github.com/jhauffa/jahmm.git', rev: 'ddbef896810f3f922bc9706a6b62d724710fd00b'],
+]
+
+def git = { List<String> args ->
+    def process = new ProcessBuilder(['git'] + args).redirectErrorStream(true).start()
+    def output = process.inputStream.text.trim()
+    if (process.waitFor() != 0) throw new GradleException("git ${args.join(' ')} failed: ${output}")
+    output
+}
+
+def fetchThirdParty = tasks.register('fetchThirdParty') {
+    description = 'Clones JGOAP and Jahmm at their pinned commits into build/ (skipped when already there).'
+    group = 'build setup'
+    doLast {
+        thirdParty.each { name, info ->
+            def dir = file("build/${name}")
+            if (!new File(dir, '.git').exists()) git(['clone', '--quiet', info.url, dir.path])
+            if (git(['-C', dir.path, 'rev-parse', 'HEAD']) != info.rev) {
+                git(['-C', dir.path, 'checkout', '--quiet', '--detach', info.rev])
+            }
+        }
+    }
+}
+
+sourceSets {
+    main {
+        java.srcDirs = ['src', 'build/jgoap/src/main/java', 'build/jahmm/src/main/java']
+    }
+    test {
+        java.srcDirs = ['test']
+    }
+}
+
+tasks.named('compileJava') { dependsOn fetchThirdParty }
+tasks.named('sourcesJar') { dependsOn fetchThirdParty }
+
+tasks.named('jar') {
+    dependsOn fetchThirdParty
+    from('LICENSE') {
+        into 'META-INF/licenses'
+        rename { 'player-predictor.txt' }
+    }
+    from('build/jgoap/LICENSE') {
+        into 'META-INF/licenses'
+        rename { 'jgoap.txt' }
+    }
+    from('build/jahmm/LICENSE') {
+        into 'META-INF/licenses'
+        rename { 'jahmm.txt' }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    api 'nz.ac.waikato.cms.moa:moa:2019.05.0'
+    implementation 'com.google.code.gson:gson:2.11.0'
+
+    testImplementation platform('org.junit:junit-bom:5.11.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+tasks.register('smoke', JavaExec) {
+    description = 'Runs the SpaceSmoke self-test against the compiled library.'
+    group = 'verification'
+    dependsOn 'classes'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'playerpredictor2.SpaceSmoke'
+}
+
+tasks.named('check') { dependsOn 'smoke' }
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+        }
+    }
+}

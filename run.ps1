@@ -4,7 +4,10 @@ param([string[]] $Recordings, [ValidateSet('development','holdout')] [string] $M
       [string] $RecordingDir = $env:PP2_RECORDINGS,
       [string] $Label,  # output folder name under build/, defaults to the mode
       [switch] $Continuous,  # experiment: keep one predictor across map changes
-      [string] $Pretrain)    # experiment: train on this recording first (unscored); implies -Continuous
+      [string] $Pretrain,    # experiment: train on this recording first (unscored); implies -Continuous
+      [string[]] $Holdout,  # fresh recordings for -All's holdout runs
+      [switch] $All,        # development + holdout, dense + sparse, then scripts/make_figures.py
+      [switch] $Test)       # run the Gradle unit tests (gradlew.bat test)
 $ErrorActionPreference = 'Stop'
 if (!$RecordingDir) { $RecordingDir = Join-Path $PSScriptRoot 'data/recordings' }
 # powershell -File passes "a.jsonl,b.jsonl" as one string; accept both forms.
@@ -40,6 +43,20 @@ function MavenJar([string] $artifact) {
     $path
 }
 
+if ($Test) { Invoke-Checked (Join-Path $project 'gradlew.bat') @('test'); return }
+if ($All) {
+    $Holdout = @($Holdout | Where-Object { $_ } | ForEach-Object { $_ -split ',' })
+    if (!$Holdout) { throw 'Pass fresh holdout recordings with -Holdout.' }
+    foreach ($mode in 'development', 'holdout') {
+        foreach ($observations in 'dense', 'sparse') {
+            $modeArgs = if ($mode -eq 'holdout') { @('-Recordings', ($Holdout -join ',')) } else { @() }
+            Invoke-Checked 'powershell' (@('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath,
+                '-Mode', $mode, '-Observations', $observations) + $modeArgs)
+        }
+    }
+    Invoke-Checked python @((Join-Path $project 'scripts/make_figures.py'))
+    return
+}
 $jgoap = Source fdefelici jgoap 1e9fec3591216130520766948d16e3c5a8430d0d
 $jahmm = Source jhauffa jahmm ddbef896810f3f922bc9706a6b62d724710fd00b
 $moa = MavenJar 'nz/ac/waikato/cms/moa/moa/2019.05.0/moa-2019.05.0.jar'
@@ -52,7 +69,7 @@ $javac = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin/javac.exe' } else {
 $java = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin/java.exe' } else { 'java' }
 Invoke-Checked $javac @('--release', '21', '-encoding', 'UTF-8', '-cp', $cp, '-d', $classes, "@$argsFile")
 if ($Jar) {  # library jar: PP2 + bundled JGOAP (MIT) and Jahmm (BSD-3); MOA and Gson stay separate
-    $version = '2.0.0'
+    $version = '2.1.0'
     $licenses = Join-Path $classes 'META-INF/licenses'
     New-Item -ItemType Directory -Force $licenses | Out-Null
     Copy-Item (Join-Path $project 'LICENSE') (Join-Path $licenses 'player-predictor.txt')

@@ -134,8 +134,6 @@ difference comes from:
 - It also calls bursts over too early sometimes: 33 % of continuing seconds on development data and 8 % on
   holdout.
 - Neither approach predicts when a burst starts yet, which is the most useful thing a game character could know.
-- Position forecasts aren't compared with "stays in the same spot", because the two answer different
-  questions.
 
 ### Learning speed
 
@@ -147,6 +145,16 @@ This is one uninterrupted 88-minute session, with the model starting empty at mi
 guess came after 16 seconds, and it reached F1 ≈ 0.7 within 10 minutes. After that it stays above the version
 1 rule system and the single tree, ending at 0.63 against 0.58–0.59. On this session it is level with
 "repeat the last second" the whole way (within about 0.01).
+
+### Calibration
+
+![Predicted vs observed chance of an action](docs/calibration.png)
+
+PP2's curve stays closest to the diagonal: when it gives a 30 % chance of an action, one follows roughly
+30 % of the time. It has the lowest Brier score (squared error of the probabilities, lower is better) and calibration error of the
+models with a full probability output: 0.048 and 0.023 on holdout, against 0.063 and 0.039 for the hidden
+Markov model and 0.094 and 0.091 for the version 1 rule system. The single decision tree is badly
+overconfident (0.38 and 0.55). So the probabilities can be used directly as odds, not only the top pick.
 
 ### Cost
 
@@ -164,6 +172,15 @@ between runs on the same machine, so read them as rough numbers.
 Place forecasts get better the further ahead they look: 6–20 % correct at 5 s, about 30–46 % at 2–5 minutes,
 because players keep going back to familiar places. The dotted lines show what a perfect re-ranking of the
 proposed areas would get, so there is a lot of room left.
+
+![Where the player is h seconds later](docs/position.png)
+
+These forecasts answer "which new area will they reach?", not "where will they be?". Scored on the second
+question (is the player inside the predicted 8×4×8 area exactly *h* seconds later), simply assuming they stay
+put wins clearly: 33–63 % on holdout and 2–37 % on development, against 0–4 % for PP2's top forecast, which by
+design never picks the current area. A game character that wants the player's likely position should combine
+the two: the current area most of the time, and PP2's forecast for where they head when they leave. Holdout
+has few long-horizon trials (6 at 5 minutes), so those numbers are rough.
 
 ## A bug found along the way
 
@@ -198,48 +215,62 @@ ones.
   pattern but not for strong claims.
 - The sparse setting is a fixed schedule, not real line of sight.
 - Predicting longer-term goals (multi-step activities) still doesn't work well.
+- Two ideas for the burst weak spot were tried and didn't help: a signal for how long the current burst has
+  run (changes within noise), and gaze or crosshair signals for burst starts. The recordings don't contain the
+  crosshair target and gaze is reconstructed from the look angles, so the second idea can't be tested properly
+  yet. The forest's results also shift by 0.01–0.04 F1 when the signal set changes at all, so small
+  improvements need several runs with different random seeds to show up.
 
 ## TODO
 
-- [ ] Stop calling bursts over too early, for example with a signal for how long the current burst has run.
-- [ ] Predict burst starts from gaze, crosshair target and approach speed.
-- [ ] Learn a better re-ranker for place forecasts.
-- [ ] Find a position measure that both "stays put" and PP2 can be scored on.
-- [ ] Split `PlayerPredictor2` (≈ 525 lines) into an action model, a spatial model and the challenger logic
-      behind one small interface.
-- [ ] One benchmark command plus CI that regenerates the results and figures, so a change (from a person or a
-      coding agent) gets a score in one step.
-- [ ] Unit tests for the flood-fill memory, rule learning and the replay scorer.
+- [ ] Stop calling bursts over too early. A burst-length signal didn't help (see Limitations).
+- [ ] Record the crosshair target, then retry predicting burst starts from it and approach speed.
+- [ ] Average the benchmark over several random seeds, so small model changes can be measured.
+- [ ] Learn a better re-ranker for place forecasts, with the current area as one of the candidates.
+- [x] Score place forecasts and "stays put" on the same measure.
+- [x] Split `PlayerPredictor2` into an action model, a spatial model and the challenger logic.
+- [x] One command for all benchmarks and figures (`./run.ps1 -All`), and CI that builds, tests and runs the
+      self-test. CI can't run the benchmark itself because the recordings are private.
+- [x] Unit tests for the flood-fill memory, rule learning and the replay scorer.
+- [x] Check how well the probabilities are calibrated.
+- [x] Package it as a Gradle/Maven library (JitPack).
 - [ ] Record more players.
-- [ ] Check how well the probabilities are calibrated.
 - [ ] Run it inside a live game and measure latency.
-- [ ] Package it as a Gradle/Maven library.
 
 ## Download
 
 Get the jar from the [latest release](https://github.com/Draita/player-predictor/releases/latest):
-[`player-predictor-2.0.0.jar`](https://github.com/Draita/player-predictor/releases/latest/download/player-predictor-2.0.0.jar)
+[`player-predictor-2.1.0.jar`](https://github.com/Draita/player-predictor/releases/latest/download/player-predictor-2.1.0.jar)
 (Java 21+). It contains the predictor with JGOAP and Jahmm built in. The only other jar it needs on the
 classpath is [MOA 2019.05.0](https://repo.maven.apache.org/maven2/nz/ac/waikato/cms/moa/moa/2019.05.0/moa-2019.05.0.jar)
 (GPL-3.0).
 
 ```powershell
-java -cp "player-predictor-2.0.0.jar;moa-2019.05.0.jar" playerpredictor2.SpaceSmoke
+java -cp "player-predictor-2.1.0.jar;moa-2019.05.0.jar" playerpredictor2.SpaceSmoke
 ```
 
-That runs a quick self-test. To build the jar yourself, run `./run.ps1 -Jar`.
+That runs a quick self-test. Or add it with Gradle through [JitPack](https://jitpack.io/#Draita/player-predictor),
+which pulls in MOA automatically:
+
+```groovy
+repositories { maven { url 'https://jitpack.io' } }
+dependencies { implementation 'com.github.Draita:player-predictor:v2.1.0' }
+```
 
 **Adding it to your own game or mod:** see the [integration guide](docs/USAGE.md). It covers what to feed it
 every second, how to read the forecasts, optional terrain awareness, and includes a full example.
 
 ## Running it
 
-Needs JDK 21+ and Python 3 with `matplotlib`. The recordings are personal gameplay data, so they aren't in
+Needs JDK 21+ and Python 3 with `matplotlib`. The library itself builds with Gradle:
+`./gradlew build` compiles, runs the unit tests and the self-test. The recordings are personal gameplay data, so they aren't in
 this repository. The numbers behind the figures are in [`docs/results.json`](docs/results.json).
 
 ```powershell
 ./run.ps1 -Smoke                                    # compile + flood-fill test, no data needed
-./run.ps1 -Jar                                      # build/player-predictor-2.0.0.jar
+./run.ps1 -Jar                                      # build/player-predictor-2.1.0.jar
+./run.ps1 -Test                                     # unit tests (same as ./gradlew test)
+./run.ps1 -All -Holdout a.jsonl,b.jsonl             # all four benchmarks, then the figures
 ./run.ps1                                           # development data, every second observed
 ./run.ps1 -Observations sparse                      # development data, sparse
 ./run.ps1 -Mode holdout -Recordings a.jsonl,b.jsonl # holdout; refused if a file matches a dev recording

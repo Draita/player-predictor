@@ -569,7 +569,7 @@ public final class PlayerPredictor {
     }
 
     /** Evict down to 7168. Each horizon gets an equal share, and unconditional priors go last. */
-    private void prune() {
+    void prune() {
         boolean fair = boosts.contains("pruning");
         if (fair) scores.keySet().removeIf(k -> !horizons.contains(k.seconds));
         var groups = scores.entrySet().stream().filter(e -> !e.getKey().outcome.startsWith("@"))
