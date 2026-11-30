@@ -219,17 +219,18 @@ ones.
 
 Get the jar from the [latest release](https://github.com/Draita/player-predictor/releases/latest):
 [`player-predictor-2.0.0.jar`](https://github.com/Draita/player-predictor/releases/latest/download/player-predictor-2.0.0.jar)
-(Java 21+). It contains the predictor with JGOAP and Jahmm built in. Put these two next to it on the
-classpath:
-
-- [MOA 2019.05.0](https://repo.maven.apache.org/maven2/nz/ac/waikato/cms/moa/moa/2019.05.0/moa-2019.05.0.jar) (GPL-3.0)
-- [Gson 2.11.0](https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.11.0/gson-2.11.0.jar) (Apache-2.0)
+(Java 21+). It contains the predictor with JGOAP and Jahmm built in. The only other jar it needs on the
+classpath is [MOA 2019.05.0](https://repo.maven.apache.org/maven2/nz/ac/waikato/cms/moa/moa/2019.05.0/moa-2019.05.0.jar)
+(GPL-3.0).
 
 ```powershell
-java -cp "player-predictor-2.0.0.jar;moa-2019.05.0.jar;gson-2.11.0.jar" playerpredictor2.SpaceSmoke
+java -cp "player-predictor-2.0.0.jar;moa-2019.05.0.jar" playerpredictor2.SpaceSmoke
 ```
 
 That runs a quick self-test. To build the jar yourself, run `./run.ps1 -Jar`.
+
+**Adding it to your own game or mod:** see the [integration guide](docs/USAGE.md). It covers what to feed it
+every second, how to read the forecasts, optional terrain awareness, and includes a full example.
 
 ## Running it
 
@@ -254,7 +255,7 @@ interactive report per setup. `-Continuous` keeps one predictor across map chang
 
 ## Using it in code
 
-Create one `playerpredictor2.PlayerPredictor2` per player and map, and feed it `Sensors.Snapshot`
+The [integration guide](docs/USAGE.md) has the full details. In short: create one `playerpredictor2.PlayerPredictor2` per player and map, and feed it `Sensors.Snapshot`
 observations in order.
 
 ```java
